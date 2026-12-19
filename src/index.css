@@ -1,0 +1,200 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --nx-bg: #F3F6F4;
+  --nx-bg-secondary: #E9EFEA;
+  --nx-card: #FFFFFF;
+  --nx-card-elevated: #FAFDFB;
+  --nx-emerald: #008A59;
+  --nx-emerald-bright: #00C982;
+  --nx-emerald-hover: #00734A;
+  --nx-emerald-soft: rgba(0, 138, 89, 0.1);
+  --nx-text: #0C1510;
+  --nx-text-secondary: #485B50;
+  --nx-text-muted: #617469;
+  --nx-border: #D2DDD6;
+  --nx-border-subtle: #E1E9E4;
+  --nx-warning: #B77D10;
+  --nx-warning-soft: rgba(244, 185, 66, 0.18);
+  --nx-error: #C8373D;
+  --nx-error-soft: rgba(240, 93, 98, 0.14);
+  --nx-shadow-card: 0 1px 2px rgba(12, 21, 16, 0.04);
+  color-scheme: light;
+}
+
+.dark {
+  --nx-bg: #080C0A;
+  --nx-bg-secondary: #101713;
+  --nx-card: #141D18;
+  --nx-card-elevated: #18231D;
+  --nx-emerald: #00C982;
+  --nx-emerald-bright: #00C982;
+  --nx-emerald-hover: #0A9F6B;
+  --nx-emerald-soft: rgba(0, 201, 130, 0.12);
+  --nx-text: #F5F7F5;
+  --nx-text-secondary: #98A69E;
+  --nx-text-muted: #728279;
+  --nx-border: #24342B;
+  --nx-border-subtle: #1B2720;
+  --nx-warning: #F4B942;
+  --nx-warning-soft: rgba(244, 185, 66, 0.14);
+  --nx-error: #F05D62;
+  --nx-error-soft: rgba(240, 93, 98, 0.14);
+  --nx-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  background-color: var(--nx-bg);
+  color: var(--nx-text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  letter-spacing: 0.005em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detailed Nexora Orbital System — smooth 3D-feel concentric paths */
+@keyframes nx-orbit-1 {
+  0%   { transform: rotate(0deg) translateX(52px) rotate(0deg) scale(1); z-index: 20; }
+  25%  { transform: rotate(90deg) translateX(52px) rotate(-90deg) scale(0.88); z-index: 5; }
+  50%  { transform: rotate(180deg) translateX(52px) rotate(-180deg) scale(0.94); z-index: 12; }
+  75%  { transform: rotate(270deg) translateX(52px) rotate(-270deg) scale(1.06); z-index: 25; }
+  100% { transform: rotate(360deg) translateX(52px) rotate(-360deg) scale(1); z-index: 20; }
+}
+
+@keyframes nx-orbit-2 {
+  0%   { transform: rotate(120deg) translateX(80px) rotate(-120deg) scale(1); z-index: 20; }
+  25%  { transform: rotate(210deg) translateX(80px) rotate(-210deg) scale(0.9); z-index: 8; }
+  50%  { transform: rotate(300deg) translateX(80px) rotate(-300deg) scale(1.06); z-index: 24; }
+  75%  { transform: rotate(390deg) translateX(80px) rotate(-390deg) scale(0.94); z-index: 14; }
+  100% { transform: rotate(480deg) translateX(80px) rotate(-480deg) scale(1); z-index: 20; }
+}
+
+@keyframes nx-orbit-3 {
+  0%   { transform: rotate(240deg) translateX(108px) rotate(-240deg) scale(1); z-index: 20; }
+  25%  { transform: rotate(330deg) translateX(108px) rotate(-330deg) scale(1.07); z-index: 26; }
+  50%  { transform: rotate(420deg) translateX(108px) rotate(-420deg) scale(0.92); z-index: 10; }
+  75%  { transform: rotate(510deg) translateX(108px) rotate(-510deg) scale(0.88); z-index: 6; }
+  100% { transform: rotate(600deg) translateX(108px) rotate(-600deg) scale(1); z-index: 20; }
+}
+
+@keyframes nx-ring-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes nx-sun-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.045); opacity: 1; }
+}
+
+/* 2D vector illustration ambient motions */
+@keyframes nx-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes nx-hand-calc {
+  0%, 100% { transform: translate(0px, 0px); }
+  25% { transform: translate(2px, -3px); }
+  50% { transform: translate(-2px, -1px); }
+  75% { transform: translate(3px, -2px); }
+}
+
+@keyframes nx-head-nod {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(3deg); }
+  70% { transform: rotate(-2deg); }
+}
+
+@keyframes nx-card-rise-1 {
+  0%, 100% { transform: translateY(0px); opacity: 0.92; }
+  50% { transform: translateY(-6px); opacity: 1; }
+}
+
+@keyframes nx-card-rise-2 {
+  0%, 100% { transform: translateY(0px); opacity: 0.85; }
+  50% { transform: translateY(-9px); opacity: 1; }
+}
+
+@keyframes nx-bar-grow {
+  0%, 100% { transform: scaleY(0.88); }
+  50% { transform: scaleY(1.08); }
+}
+
+@keyframes nx-arm-point {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+.nx-orbit-1 { animation: nx-orbit-1 5.2s linear infinite; }
+.nx-orbit-2 { animation: nx-orbit-2 7.8s linear infinite; }
+.nx-orbit-3 { animation: nx-orbit-3 10.6s linear infinite; }
+.nx-ring-spin { animation: nx-ring-spin 28s linear infinite; transform-origin: center; }
+.nx-sun-breathe { animation: nx-sun-breathe 2.8s ease-in-out infinite; transform-origin: center; }
+
+.nx-float-slow { animation: nx-float-slow 4s ease-in-out infinite; }
+.nx-hand-calc { animation: nx-hand-calc 3.2s ease-in-out infinite; }
+.nx-head-nod { animation: nx-head-nod 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-card-rise-1 { animation: nx-card-rise-1 3.6s ease-in-out infinite; }
+.nx-card-rise-2 { animation: nx-card-rise-2 4.4s ease-in-out infinite 0.5s; }
+.nx-bar-grow { animation: nx-bar-grow 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-arm-point { animation: nx-arm-point 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-orbit-1,
+  .nx-orbit-2,
+  .nx-orbit-3,
+  .nx-ring-spin,
+  .nx-sun-breathe,
+  .nx-float-slow,
+  .nx-hand-calc,
+  .nx-head-nod,
+  .nx-card-rise-1,
+  .nx-card-rise-2,
+  .nx-bar-grow,
+  .nx-arm-point {
+    animation: none !important;
+  }
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--nx-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nx-text-muted);
+}
+
+/* Safe area padding for mobile bottom nav */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

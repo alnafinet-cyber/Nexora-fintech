@@ -1,0 +1,6 @@
+{
+  "name": "Nexora Financial",
+  "description": "Nexora FinFlow — Smarter Money. Better Decisions. Calculate money, discover budget-matched products, and research investment ideas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
