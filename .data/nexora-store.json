@@ -1,0 +1,33 @@
+{
+  "users": [],
+  "sessions": [],
+  "passwordResets": [],
+  "calculatorHistory": [],
+  "savedProducts": [],
+  "trackedDiscounts": [],
+  "savedInvestments": [],
+  "activity": [
+    {
+      "id": "f9e75eac-fcdd-4a23-9795-7701b6d9a5a4",
+      "userId": "f64501a9-279f-4f0d-964a-4115412c636e",
+      "category": "investment",
+      "description": "Built investment plan (750 BDT, Bangladesh)",
+      "createdAt": "2026-12-22T07:53:00.566Z"
+    },
+    {
+      "id": "71881632-cd79-43b8-9d35-91432afa3fce",
+      "userId": "f64501a9-279f-4f0d-964a-4115412c636e",
+      "category": "investment",
+      "description": "Built investment plan (500 BDT, Bangladesh)",
+      "createdAt": "2026-12-22T07:53:00.555Z"
+    },
+    {
+      "id": "944f1434-ceb0-44bb-a05d-4877428d8046",
+      "userId": "f64501a9-279f-4f0d-964a-4115412c636e",
+      "category": "account",
+      "description": "Created Nexora Fintech account",
+      "createdAt": "2026-12-22T07:52:42.725Z"
+    }
+  ],
+  "activities": []
+}

@@ -85,7 +85,7 @@ export const CalculateScene: React.FC<SceneProps> = ({ className = '' }) => (
       </svg>
     </div>
     <figcaption className="flex flex-col gap-1.5 min-w-0">
-      <span className="text-xs font-medium text-[var(--nx-emerald)]">Calculate Money</span>
+      <span className="text-xs font-medium text-[var(--nx-emerald)]">Money Calculated</span>
       <p className="text-base font-semibold tracking-tight text-[var(--nx-text)]">
         Understand your money. Control your expenses.
       </p>
@@ -164,7 +164,7 @@ export const DiscountScene: React.FC<SceneProps> = ({ className = '' }) => (
       </svg>
     </div>
     <figcaption className="flex flex-col gap-1.5 min-w-0">
-      <span className="text-xs font-medium text-[var(--nx-emerald)]">Find a Discount</span>
+      <span className="text-xs font-medium text-[var(--nx-emerald)]">Shopping Calculator</span>
       <p className="text-base font-semibold tracking-tight text-[var(--nx-text)]">
         Find quality products at the right price.
       </p>
@@ -250,7 +250,7 @@ export const InvestmentScene: React.FC<SceneProps> = ({ className = '' }) => (
       </svg>
     </div>
     <figcaption className="flex flex-col gap-1.5 min-w-0">
-      <span className="text-xs font-medium text-[var(--nx-emerald)]">Investment Ideas</span>
+      <span className="text-xs font-medium text-[var(--nx-emerald)]">Investment Calculator</span>
       <p className="text-base font-semibold tracking-tight text-[var(--nx-text)]">
         Make informed financial decisions.
       </p>

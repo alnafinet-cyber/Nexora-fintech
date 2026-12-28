@@ -1,0 +1,114 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "tracked_discounts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "lastUpdated", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "calculatorHistory",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "savedProducts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "savedInvestments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "activityLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "saved_deals",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "savedAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "search_history",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "discount_news",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "publishedAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "discount_news",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "country", "order": "ASCENDING" },
+        { "fieldPath": "publishedAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "discount_news",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "country", "order": "ASCENDING" },
+        { "fieldPath": "publishedAt", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "tracked_discounts", "fieldPath": "storeUrl", "indexes": [] },
+    { "collectionGroup": "tracked_discounts", "fieldPath": "imageUrl", "indexes": [] },
+    { "collectionGroup": "savedProducts", "fieldPath": "notes", "indexes": [] },
+    { "collectionGroup": "savedProducts", "fieldPath": "url", "indexes": [] },
+    { "collectionGroup": "savedProducts", "fieldPath": "imageUrl", "indexes": [] },
+    { "collectionGroup": "savedInvestments", "fieldPath": "notes", "indexes": [] },
+    { "collectionGroup": "savedInvestments", "fieldPath": "sourceUrl", "indexes": [] },
+    { "collectionGroup": "calculatorHistory", "fieldPath": "inputs", "indexes": [] },
+    { "collectionGroup": "calculatorHistory", "fieldPath": "summary", "indexes": [] },
+    { "collectionGroup": "activityLogs", "fieldPath": "description", "indexes": [] },
+    { "collectionGroup": "fcmTokens", "fieldPath": "token", "indexes": [] },
+    { "collectionGroup": "search_cache", "fieldPath": "results", "indexes": [] },
+    { "collectionGroup": "saved_deals", "fieldPath": "url", "indexes": [] },
+    { "collectionGroup": "saved_deals", "fieldPath": "imageUrl", "indexes": [] },
+    { "collectionGroup": "saved_deals", "fieldPath": "shippingNote", "indexes": [] },
+    { "collectionGroup": "discount_news", "fieldPath": "summary", "indexes": [] },
+    { "collectionGroup": "discount_news", "fieldPath": "sourceUrl", "indexes": [] }
+  ]
+}

@@ -1,5 +1,9 @@
 import React from 'react';
-import { Calculator, Tag, TrendingUp } from 'lucide-react';
+import {
+  InvestmentCalculatorEmblem,
+  MoneyCalculatedEmblem,
+  ShoppingCalculatorEmblem,
+} from './icons/OptionEmblems';
 import { NexoraLogoMark } from './NexoraBrand';
 
 interface OrbitalLoaderProps {
@@ -9,15 +13,15 @@ interface OrbitalLoaderProps {
 }
 
 /**
- * Detailed Nexora Orbital System:
- * Central Sun: Official Nexora logo inside a subtle layered corona.
- * Three orbiting planets representing the three core Nexora services:
- *   1. Calculate Money (#00C982, Calculator icon)
- *   2. Find Discounts  (#0A9F6B, Tag icon)
- *   3. Investment Ideas (#F4B942, TrendingUp icon)
+ * Nexora Orbital System:
+ * Central Sun: Official Nexora logo inside a layered corona.
+ * Three orbiting planets representing the three renamed Nexora services:
+ *   1. Money Calculated      (#34E89E, MoneyCalculatedEmblem)
+ *   2. Shopping Calculator   (#22D3EE, ShoppingCalculatorEmblem)
+ *   3. Investment Calculator (#F4B942, InvestmentCalculatorEmblem)
  */
 export const OrbitalLoader: React.FC<OrbitalLoaderProps> = ({
-  label = 'Loading Nexora FinFlow…',
+  label = 'Loading Nexora fin-calculator…',
   fullScreen = false,
   compact = false,
 }) => {
@@ -30,7 +34,6 @@ export const OrbitalLoader: React.FC<OrbitalLoaderProps> = ({
       role="status"
       aria-live="polite"
     >
-      {/* Scaled wrapper keeps orbital math crisp on mobile and compact containers */}
       <div
         className="relative flex items-center justify-center shrink-0"
         style={{
@@ -47,7 +50,6 @@ export const OrbitalLoader: React.FC<OrbitalLoaderProps> = ({
             transformOrigin: 'center',
           }}
         >
-          {/* Detailed concentric orbital paths + solar corona */}
           <svg
             width={visualSize}
             height={visualSize}
@@ -58,31 +60,29 @@ export const OrbitalLoader: React.FC<OrbitalLoaderProps> = ({
           >
             <defs>
               <radialGradient id="nx-sun-corona" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#00C982" stopOpacity="0.24" />
+                <stop offset="0%" stopColor="#34E89E" stopOpacity="0.24" />
                 <stop offset="55%" stopColor="#0A9F6B" stopOpacity="0.06" />
                 <stop offset="100%" stopColor="#080C0A" stopOpacity="0" />
               </radialGradient>
             </defs>
 
-            {/* Solar corona field */}
             <circle cx="130" cy="130" r="88" fill="url(#nx-sun-corona)" />
 
-            {/* Subtle rotating degree ticks */}
             <g className="nx-ring-spin" opacity="0.45">
               <circle cx="130" cy="130" r="122" stroke="#24342B" strokeWidth="1" strokeDasharray="2 10" />
             </g>
 
-            {/* Orbit 1: Calculate Money (r = 52) */}
-            <circle cx="130" cy="130" r="52" stroke="#24342B" strokeWidth="1.2" />
-            <circle cx="130" cy="130" r="52" stroke="#00C982" strokeWidth="1" strokeOpacity="0.35" strokeDasharray="16 84" />
+            {/* Orbit 1: Money Calculated (Emerald-Teal, r = 52) */}
+            <circle cx="130" cy="130" r="52" stroke="#183834" strokeWidth="1.2" />
+            <circle cx="130" cy="130" r="52" stroke="#34E89E" strokeWidth="1.2" strokeOpacity="0.48" strokeDasharray="18 82" />
 
-            {/* Orbit 2: Find Discounts (r = 80) */}
-            <circle cx="130" cy="130" r="80" stroke="#24342B" strokeWidth="1.2" />
-            <circle cx="130" cy="130" r="80" stroke="#0A9F6B" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="22 100" />
+            {/* Orbit 2: Shopping Calculator (Azure-Sky, r = 80) */}
+            <circle cx="130" cy="130" r="80" stroke="#173056" strokeWidth="1.2" />
+            <circle cx="130" cy="130" r="80" stroke="#38BDF8" strokeWidth="1.2" strokeOpacity="0.52" strokeDasharray="24 98" />
 
-            {/* Orbit 3: Investment Ideas (r = 108) */}
-            <circle cx="130" cy="130" r="108" stroke="#24342B" strokeWidth="1.2" strokeDasharray="4 5" />
-            <circle cx="130" cy="130" r="108" stroke="#F4B942" strokeWidth="1" strokeOpacity="0.35" strokeDasharray="20 120" />
+            {/* Orbit 3: Investment Calculator (Champagne-Gold, r = 108) */}
+            <circle cx="130" cy="130" r="108" stroke="#3C2D12" strokeWidth="1.2" strokeDasharray="4 5" />
+            <circle cx="130" cy="130" r="108" stroke="#FBBF24" strokeWidth="1.2" strokeOpacity="0.52" strokeDasharray="22 118" />
           </svg>
 
           {/* Central Sun: Official Nexora Logo */}
@@ -90,65 +90,53 @@ export const OrbitalLoader: React.FC<OrbitalLoaderProps> = ({
             className="nx-sun-breathe relative z-10 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-[#24342B] bg-[#080C0A]"
             style={{
               boxShadow:
-                '0 0 0 6px rgba(0, 201, 130, 0.08), inset 0 1px 0 rgba(245, 247, 245, 0.08)',
+                '0 0 0 6px rgba(52, 232, 158, 0.08), inset 0 1px 0 rgba(245, 247, 245, 0.08)',
             }}
           >
             <NexoraLogoMark size={52} bare />
           </div>
 
-          {/* Planet 1: Calculate Money */}
+          {/* Planet 1: Money Calculated */}
           <div
-            className="nx-orbit-1 absolute left-1/2 top-1/2 -ml-3.5 -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border border-[#080C0A]"
-            style={{
-              background: 'radial-gradient(circle at 32% 28%, #5EF0B7 0%, #00C982 55%, #0A6F49 100%)',
-              boxShadow: 'inset -2px -2px 4px rgba(8,12,10,0.45), 0 2px 6px rgba(0,0,0,0.4)',
-            }}
-            title="Calculate Money"
+            className="nx-orbit-1 absolute left-1/2 top-1/2 -ml-4 -mt-4"
+            title="Money Calculated"
           >
-            <Calculator className="h-3.5 w-3.5 text-[#080C0A]" strokeWidth={2.4} />
+            <MoneyCalculatedEmblem badge animated size={32} />
           </div>
 
-          {/* Planet 2: Find Discounts */}
+          {/* Planet 2: Shopping Calculator */}
           <div
-            className="nx-orbit-2 absolute left-1/2 top-1/2 -ml-3.5 -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border border-[#24342B]"
-            style={{
-              background: 'radial-gradient(circle at 32% 28%, #20C78B 0%, #0A9F6B 58%, #0C3A28 100%)',
-              boxShadow: 'inset -2px -2px 4px rgba(8,12,10,0.5), 0 2px 6px rgba(0,0,0,0.4)',
-            }}
-            title="Find Discounts"
+            className="nx-orbit-2 absolute left-1/2 top-1/2 -ml-4 -mt-4"
+            title="Shopping Calculator"
           >
-            <Tag className="h-3.5 w-3.5 text-[#F5F7F5]" strokeWidth={2.2} />
+            <ShoppingCalculatorEmblem badge animated size={32} />
           </div>
 
-          {/* Planet 3: Investment Ideas */}
+          {/* Planet 3: Investment Calculator */}
           <div
-            className="nx-orbit-3 absolute left-1/2 top-1/2 -ml-3.5 -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border border-[#24342B]"
-            style={{
-              background: 'radial-gradient(circle at 32% 28%, #F8D480 0%, #F4B942 58%, #8F6412 100%)',
-              boxShadow: 'inset -2px -2px 4px rgba(8,12,10,0.45), 0 2px 6px rgba(0,0,0,0.4)',
-            }}
-            title="Investment Ideas"
+            className="nx-orbit-3 absolute left-1/2 top-1/2 -ml-4 -mt-4"
+            title="Investment Calculator"
           >
-            <TrendingUp className="h-3.5 w-3.5 text-[#080C0A]" strokeWidth={2.4} />
+            <InvestmentCalculatorEmblem badge animated size={32} />
           </div>
         </div>
       </div>
 
-      {/* Clear label + recognizable 3-service legend */}
+      {/* Clear label + recognizable 3-service legend with new emblems */}
       <div className="flex flex-col items-center gap-2 text-center px-4">
         <p className="text-sm font-semibold text-[var(--nx-text)]">{label}</p>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-[var(--nx-text-secondary)]">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Calculator className="h-3.5 w-3.5 text-[#00C982]" />
-            Calculate Money
+            <MoneyCalculatedEmblem className="h-4 w-4" />
+            Money Calculated
           </span>
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Tag className="h-3.5 w-3.5 text-[#0A9F6B]" />
-            Find Discounts
+            <ShoppingCalculatorEmblem className="h-4 w-4" />
+            Shopping Calculator
           </span>
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <TrendingUp className="h-3.5 w-3.5 text-[#F4B942]" />
-            Investment Ideas
+            <InvestmentCalculatorEmblem className="h-4 w-4" />
+            Investment Calculator
           </span>
         </div>
       </div>

@@ -1,7 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Calculator, Compass, Menu, Moon, Search, ShieldCheck, Sun, X } from 'lucide-react';
+import { ArrowRight, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { AppPage } from '../types';
+import { useLanguage } from '../i18n';
+import { SEO_ROUTES, applyDocumentSeo } from '../lib/seo';
+import {
+  InvestmentCalculatorEmblem,
+  MoneyCalculatedEmblem,
+  ShoppingCalculatorEmblem,
+} from './icons/OptionEmblems';
 import { NEXORA_HOME_BANNER_URL, NexoraWordmark } from './NexoraBrand';
 import { PWAInstallButton } from './PWAControls';
 
@@ -19,38 +26,44 @@ const ABOUT_IMG = '/src/assets/images/nexora_about_workspace_1797675526712.jpg';
 const PILLARS = [
   {
     number: '01.',
-    title: 'Calculate Money',
+    title: 'Money Calculated',
     summary:
       'Six precision calculators for income and expenses, budgets, savings goals, compound interest, loans, and net worth—built with transparent math and exact rounding.',
     details: 'Income & Expense · Budget · Savings · Compound Interest · Loan · Net Worth',
-    icon: Calculator,
+    accentText: 'text-[#34E89E]',
+    hoverBorder: 'hover:border-[#34E89E]/75',
+    emblem: <MoneyCalculatedEmblem badge animated size={40} />,
   },
   {
     number: '02.',
-    title: 'Find a Discount',
+    title: 'Shopping Calculator',
     summary:
-      'Describe what you need and your budget. Nexora searches official retailers in your country to surface relevant, well-reviewed products with verified source links.',
-    details: 'Budget-First Matching · Official Retailers · Local Store Lookup',
-    icon: Search,
+      'Compare everyday grocery and essential prices, check quality and value ratings, and build smart shopping lists with automatic total calculation.',
+    details: 'Price Comparison · Quality Ratings · Smart Shopping List',
+    accentText: 'text-[#38BDF8]',
+    hoverBorder: 'hover:border-[#38BDF8]/75',
+    emblem: <ShoppingCalculatorEmblem badge animated size={40} />,
   },
   {
     number: '03.',
-    title: 'Investment Ideas',
+    title: 'Investment Calculator',
     summary:
       'Research Stocks, ETFs, Mutual Funds, Gold, and Cryptocurrency with balanced risk profiles, side-by-side comparison, and an educational research assistant.',
     details: 'Market Research · Asset Comparison · Educational Assistant',
-    icon: Compass,
+    accentText: 'text-[#FBBF24]',
+    hoverBorder: 'hover:border-[#FBBF24]/75',
+    emblem: <InvestmentCalculatorEmblem badge animated size={40} />,
   },
 ];
 
 const SECURITY_ITEMS = [
   {
-    title: 'Salted Password Hashing',
-    body: 'Credentials are never stored in plaintext. Every password is protected with per-user random salts and scrypt key derivation on the server.',
+    title: 'Strong Account Protection',
+    body: 'Your password is never saved in plain text. Every account is securely encrypted before it is stored.',
   },
   {
     title: 'Verified Live Sources',
-    body: 'Product prices and market facts are retrieved through live grounded search with clickable source links—never fabricated or estimated silently.',
+    body: 'Product prices and market facts come from live web sources with direct source links—never guessed or hidden.',
   },
   {
     title: 'Private by Default',
@@ -70,9 +83,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   embedded = false,
   onNavigate,
 }) => {
+  const { t } = useLanguage();
   const [heroError, setHeroError] = useState(false);
   const [aboutError, setAboutError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!embedded && typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      if (path === '/deals') return applyDocumentSeo(SEO_ROUTES.deals);
+      if (path === '/discounts') return applyDocumentSeo(SEO_ROUTES.discounts);
+      if (path === '/calculate') return applyDocumentSeo(SEO_ROUTES.calculate);
+      if (path === '/invest') return applyDocumentSeo(SEO_ROUTES.invest);
+    }
+    applyDocumentSeo(SEO_ROUTES.home);
+  }, [embedded]);
 
   const handlePrimaryAction = () => {
     if (isAuthenticated && onNavigate) {
@@ -90,6 +115,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
+  const ContentWrapper = embedded ? 'div' : 'main';
+
   return (
     <div className={`${embedded ? 'min-h-full' : 'min-h-screen'} bg-[var(--nx-bg)] text-[var(--nx-text)]`}>
       {/* Clean 3-zone top bar (hidden when embedded inside the authenticated workspace shell) */}
@@ -102,13 +129,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--nx-text-secondary)]">
             <a href="#services" className="hover:text-[var(--nx-text)] transition-colors whitespace-nowrap shrink-0">
-              Services
+              {t('ui.landing.services')}
             </a>
             <a href="#about" className="hover:text-[var(--nx-text)] transition-colors whitespace-nowrap shrink-0">
-              About
+              {t('ui.landing.about')}
             </a>
             <a href="#security" className="hover:text-[var(--nx-text)] transition-colors whitespace-nowrap shrink-0">
-              Security
+              {t('ui.landing.security')}
             </a>
             {isAuthenticated ? (
               <button
@@ -116,7 +143,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onNavigate?.('tools')}
                 className="hover:text-[var(--nx-text)] transition-colors whitespace-nowrap shrink-0"
               >
-                Tools
+                {t('nav.tools')}
               </button>
             ) : (
               <button
@@ -124,7 +151,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onOpenAuth?.('login')}
                 className="hover:text-[var(--nx-text)] transition-colors whitespace-nowrap shrink-0"
               >
-                Sign in
+                {t('common.signIn')}
               </button>
             )}
           </nav>
@@ -135,11 +162,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={handlePrimaryAction}
               className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[var(--nx-emerald)] px-4 py-2 text-sm font-semibold text-[#080C0A] transition-colors hover:bg-[var(--nx-emerald-hover)] whitespace-nowrap shrink-0"
             >
-              {isAuthenticated ? 'Open Tools' : 'Get Started'}
+              {isAuthenticated ? t('ui.landing.openTools') : t('ui.landing.getStarted')}
             </button>
             <button
               type="button"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={mobileMenuOpen ? t('common.close') : t('nav.menu')}
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="inline-flex md:hidden items-center justify-center rounded-lg border border-[var(--nx-border)] p-2 text-[var(--nx-text)]"
             >
@@ -157,21 +184,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1.5 text-[var(--nx-text-secondary)] hover:text-[var(--nx-text)]"
               >
-                Services
+                {t('ui.landing.services')}
               </a>
               <a
                 href="#about"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1.5 text-[var(--nx-text-secondary)] hover:text-[var(--nx-text)]"
               >
-                About
+                {t('ui.landing.about')}
               </a>
               <a
                 href="#security"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1.5 text-[var(--nx-text-secondary)] hover:text-[var(--nx-text)]"
               >
-                Security
+                {t('ui.landing.security')}
               </a>
               <div className="flex gap-2 pt-2 border-t border-[var(--nx-border)]">
                 {isAuthenticated ? (
@@ -183,7 +210,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     }}
                     className="flex-1 rounded-lg bg-[var(--nx-emerald)] py-2.5 text-center text-sm font-semibold text-[#080C0A]"
                   >
-                    Open Tools
+                    {t('ui.landing.openTools')}
                   </button>
                 ) : (
                   <>
@@ -195,7 +222,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       }}
                       className="flex-1 rounded-lg border border-[var(--nx-border)] py-2.5 text-center text-sm font-medium text-[var(--nx-text)]"
                     >
-                      Sign in
+                      {t('common.signIn')}
                     </button>
                     <button
                       type="button"
@@ -205,7 +232,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       }}
                       className="flex-1 rounded-lg bg-[var(--nx-emerald)] py-2.5 text-center text-sm font-semibold text-[#080C0A]"
                     >
-                      Get Started
+                      {t('ui.landing.getStarted')}
                     </button>
                   </>
                 )}
@@ -216,6 +243,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
       )}
 
+      {/* Main semantic content */}
+      <ContentWrapper>
       {/* Hero Section */}
       <section id="top" className="relative overflow-hidden border-b border-[var(--nx-border)]">
         <div className="mx-auto grid max-w-6xl items-stretch gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
@@ -226,7 +255,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className="flex flex-col justify-center lg:col-span-6"
           >
             <p className="text-sm font-medium text-[var(--nx-emerald)]">
-              Nexora FinFlow
+              Nexora fin-calculator
             </p>
             <h1
               className="mt-3 text-[clamp(2.2rem,4.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--nx-text)]"
@@ -252,7 +281,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={handleSecondaryAction}
                 className="inline-flex min-h-[46px] items-center justify-center rounded-lg border border-[var(--nx-border)] bg-[var(--nx-card)] px-6 py-2.5 text-sm font-medium text-[var(--nx-text)] transition-colors hover:border-[var(--nx-emerald)] whitespace-nowrap shrink-0"
               >
-                {isAuthenticated ? 'Calculate Money' : 'Sign in'}
+                {isAuthenticated ? 'Money Calculated' : 'Sign in'}
               </button>
             </div>
 
@@ -271,18 +300,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6"
           >
-            <div className="relative flex h-full min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-[#24342B] bg-[#080C0A] p-2 sm:min-h-[320px] sm:p-4">
+            <div className="nx-brand-keep-dark relative flex h-full min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-[#24342B] bg-[#080C0A] p-2 sm:min-h-[320px] sm:p-4">
               {!heroError ? (
                 <img
                   src={NEXORA_HOME_BANNER_URL}
-                  alt="Nexora Fintech — Smarter Money. A Stronger Future."
+                  alt="Nexora fin-calculator — Calculate Smarter. Plan Better."
                   onError={() => setHeroError(true)}
                   className="max-h-[360px] w-full object-contain object-center select-none"
                 />
               ) : (
                 <div className="flex h-full min-h-[260px] flex-col items-center justify-center bg-[#080C0A] p-8 text-center">
                   <NexoraWordmark />
-                  <p className="mt-3 text-sm text-[#98A69E]">Smarter Money. A Stronger Future.</p>
+                  <p className="mt-3 text-sm text-[#98A69E]">Calculate Smarter. Plan Better.</p>
                 </div>
               )}
             </div>
@@ -303,33 +332,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.title}
-                className="flex flex-col justify-between rounded-xl border border-[var(--nx-border)] bg-[var(--nx-card)] p-6 transition-colors hover:border-[var(--nx-emerald)]/70"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-num text-sm font-medium text-[var(--nx-emerald)]">
-                      {pillar.number}
-                    </span>
-                    <Icon className="h-5 w-5 text-[var(--nx-text-secondary)]" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold tracking-tight text-[var(--nx-text)]">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--nx-text-secondary)]">
-                    {pillar.summary}
-                  </p>
+          {PILLARS.map((pillar) => (
+            <div
+              key={pillar.title}
+              className={`flex flex-col justify-between rounded-xl border border-[var(--nx-border)] bg-[var(--nx-card)] p-6 transition-colors ${pillar.hoverBorder}`}
+            >
+              <div>
+                <div className="flex items-start justify-between">
+                  {pillar.emblem}
+                  <span className={`font-mono-num text-sm font-semibold ${pillar.accentText}`}>
+                    {pillar.number}
+                  </span>
                 </div>
-                <p className="mt-6 border-t border-[var(--nx-border-subtle)] pt-4 text-xs text-[var(--nx-text-muted)]">
-                  {pillar.details}
+                <h3 className="mt-5 text-xl font-semibold tracking-tight text-[var(--nx-text)]">
+                  {pillar.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--nx-text-secondary)]">
+                  {pillar.summary}
                 </p>
               </div>
-            );
-          })}
+              <p className="mt-6 border-t border-[var(--nx-border-subtle)] pt-4 text-xs text-[var(--nx-text-muted)]">
+                {pillar.details}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -348,7 +374,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 />
               ) : (
                 <div className="flex h-full min-h-[260px] items-center justify-center bg-[#141D18] text-sm text-[#98A69E]">
-                  Nexora Financial
+                  Nexora fin-calculator
                 </div>
               )}
             </div>
@@ -360,7 +386,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Clarity over complexity, built for international everyday life
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--nx-text-secondary)]">
-              Nexora Financial helps individuals organize household cash flow, spend carefully on verified products, and understand how long-term investing works before committing capital.
+              Nexora fin-calculator helps individuals organize household cash flow, spend carefully on verified products, and understand how long-term investing works before committing capital.
             </p>
             <p className="mt-3 text-base leading-relaxed text-[var(--nx-text-secondary)]">
               With support for all 195 commonly recognized countries and shared ISO 4217 currencies, your workspace adapts automatically to your country, preferred currency, and light or dark display preference.
@@ -405,14 +431,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           ))}
         </div>
       </section>
+      </ContentWrapper>
 
       {/* Footer */}
       <footer className={`border-t border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] ${embedded ? 'pb-24 md:pb-0' : ''}`}>
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <NexoraWordmark compact />
+            <nav aria-label="Explore Nexora fin-calculator" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--nx-text-secondary)]">
+              <a href="/deals" className="hover:text-[var(--nx-emerald)] transition-colors">Deals</a>
+              <a href="/discounts" className="hover:text-[var(--nx-emerald)] transition-colors">Discount Tracker</a>
+              <a href="/calculate" className="hover:text-[var(--nx-emerald)] transition-colors">Calculators</a>
+              <a href="/invest" className="hover:text-[var(--nx-emerald)] transition-colors">Investment Research</a>
+            </nav>
             <p className="text-xs text-[var(--nx-text-muted)]">
-              © {new Date().getFullYear()} Nexora Financial. Smarter money. Better decisions.
+              © {new Date().getFullYear()} Nexora fin-calculator. Smarter money. Better decisions.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

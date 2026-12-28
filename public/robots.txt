@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /deals
+Allow: /calculate
+Allow: /discounts
+Allow: /invest
+Disallow: /api/
+
+Sitemap: https://ais-pre-th27leuueq636xx3l5yljq-727281735815.asia-northeast1.run.app/sitemap.xml

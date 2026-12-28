@@ -1,0 +1,701 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Security Primitives ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'abha6535@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalSafeHttpUrl(data, key, maxLen) {
+      return !(key in data)
+        || data[key] == null
+        || data[key] == ''
+        || (data[key] is string && data[key].size() <= maxLen && data[key].matches('^https?://.*'));
+    }
+
+    function isOptionalSafeMediaUrl(data, key, maxLen) {
+      return !(key in data)
+        || data[key] == null
+        || data[key] == ''
+        || (
+          data[key] is string
+          && data[key].size() <= maxLen
+          && (
+            data[key].matches('^https?://.*')
+            || data[key].matches('^/(src/)?assets/[a-zA-Z0-9_\\-/.]+\\.(jpg|jpeg|png|webp|gif|svg)$')
+          )
+        );
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || data[key] == null || (data[key] is number && data[key] >= 0 && data[key] <= 1000000000000);
+    }
+
+    function isValidNotifications(notif) {
+      return notif is map
+        && notif.keys().hasOnly(['accountAlerts', 'productPriceAlerts', 'investmentUpdates', 'calculatorSummaries', 'pushEnabled', 'marketUpdates'])
+        && (!('accountAlerts' in notif) || notif.accountAlerts is bool)
+        && (!('productPriceAlerts' in notif) || notif.productPriceAlerts is bool)
+        && (!('investmentUpdates' in notif) || notif.investmentUpdates is bool)
+        && (!('calculatorSummaries' in notif) || notif.calculatorSummaries is bool)
+        && (!('pushEnabled' in notif) || notif.pushEnabled is bool)
+        && (!('marketUpdates' in notif) || notif.marketUpdates is bool);
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'email', 'fullName', 'countryCode', 'currencyCode', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'email', 'fullName', 'countryCode', 'currencyCode', 'gender', 'profession', 'age', 'religion', 'theme', 'emailVerified', 'notifications', 'createdAt', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.userId)
+        && isBoundedString(data.email, 3, 254)
+        && isBoundedString(data.fullName, 1, 120)
+        && isBoundedString(data.countryCode, 2, 3) && data.countryCode.matches('^[A-Z]{2,3}$')
+        && isBoundedString(data.currencyCode, 3, 3) && data.currencyCode.matches('^[A-Z]{3}$')
+        && isOptionalBoundedString(data, 'gender', 60)
+        && isOptionalBoundedString(data, 'profession', 80)
+        && (!('age' in data) || data.age == null || (data.age is number && data.age >= 1 && data.age <= 120))
+        && isOptionalBoundedString(data, 'religion', 60)
+        && data.theme in ['dark', 'light']
+        && (!('emailVerified' in data) || data.emailVerified is bool)
+        && (!('notifications' in data) || isValidNotifications(data.notifications))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCalculatorRecord(data, userId) {
+      return data.keys().hasAll(['userId', 'calculatorType', 'title', 'currencyCode', 'inputs', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'calculatorType', 'title', 'currencyCode', 'inputs', 'summary', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.calculatorType in ['income-expense', 'budget', 'savings', 'compound-interest', 'loan', 'net-worth']
+        && isBoundedString(data.title, 1, 140)
+        && isBoundedString(data.currencyCode, 3, 3) && data.currencyCode.matches('^[A-Z]{3}$')
+        && data.inputs is map && data.inputs.size() <= 40
+        && data.summary is map && data.summary.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedProduct(data, userId) {
+      return data.keys().hasAll(['userId', 'name', 'retailer', 'priceText', 'countryCode', 'currencyCode', 'verifiedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'name', 'retailer', 'priceText', 'numericPrice', 'targetPrice',
+          'originalPriceText', 'savingsText', 'category', 'url', 'imageUrl', 'notes',
+          'countryCode', 'currencyCode', 'priceAlertEnabled', 'verifiedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isBoundedString(data.name, 1, 200)
+        && isBoundedString(data.retailer, 1, 120)
+        && isBoundedString(data.priceText, 1, 64)
+        && isOptionalNumber(data, 'numericPrice')
+        && isOptionalNumber(data, 'targetPrice')
+        && isOptionalBoundedString(data, 'originalPriceText', 64)
+        && isOptionalBoundedString(data, 'savingsText', 64)
+        && isOptionalBoundedString(data, 'category', 80)
+        && isOptionalSafeHttpUrl(data, 'url', 1000)
+        && isOptionalSafeHttpUrl(data, 'imageUrl', 1000)
+        && isOptionalBoundedString(data, 'notes', 500)
+        && isBoundedString(data.countryCode, 2, 3) && data.countryCode.matches('^[A-Z]{2,3}$')
+        && isBoundedString(data.currencyCode, 3, 3) && data.currencyCode.matches('^[A-Z]{3}$')
+        && (!('priceAlertEnabled' in data) || data.priceAlertEnabled is bool)
+        && isBoundedString(data.verifiedAt, 1, 64)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedInvestment(data, userId) {
+      return data.keys().hasAll(['userId', 'assetName', 'category', 'riskLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'assetName', 'symbol', 'category', 'riskLevel', 'horizon',
+          'notes', 'sourceUrl', 'targetBuyPrice', 'priceAlertEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isBoundedString(data.assetName, 1, 160)
+        && isOptionalBoundedString(data, 'symbol', 24)
+        && data.category in ['Stocks', 'ETFs', 'Mutual Funds', 'Gold', 'Cryptocurrency']
+        && isBoundedString(data.riskLevel, 1, 60)
+        && isOptionalBoundedString(data, 'horizon', 60)
+        && isOptionalBoundedString(data, 'notes', 500)
+        && isOptionalSafeHttpUrl(data, 'sourceUrl', 1000)
+        && isOptionalNumber(data, 'targetBuyPrice')
+        && (!('priceAlertEnabled' in data) || data.priceAlertEnabled is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvestmentScenario(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'template', 'currency',
+          'initialPrincipal', 'recurringContribution', 'contributionFrequency',
+          'annualStepUpPct', 'timeHorizonYears', 'expectedAnnualReturnPct',
+          'compoundingFrequency', 'inflationRatePct', 'expenseRatioPct',
+          'capitalGainsTaxPct', 'activeScenario',
+          'projectedNominal', 'projectedReal', 'totalInvested', 'effectiveCagrPct',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'template', 'currency',
+          'initialPrincipal', 'recurringContribution', 'contributionFrequency',
+          'annualStepUpPct', 'timeHorizonYears', 'expectedAnnualReturnPct',
+          'compoundingFrequency', 'inflationRatePct', 'expenseRatioPct',
+          'capitalGainsTaxPct', 'activeScenario',
+          'projectedNominal', 'projectedReal', 'totalInvested', 'effectiveCagrPct',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isBoundedString(data.name, 1, 120)
+        && data.template in ['index-etf', 'balanced', 'dividend-yield', 'custom']
+        && data.currency in ['USD', 'BDT', 'EUR', 'GBP']
+        && data.initialPrincipal is number && data.initialPrincipal >= 0 && data.initialPrincipal <= 1000000000000
+        && data.recurringContribution is number && data.recurringContribution >= 0 && data.recurringContribution <= 1000000000000
+        && data.contributionFrequency in ['monthly', 'quarterly', 'annual']
+        && data.annualStepUpPct is number && data.annualStepUpPct >= 0 && data.annualStepUpPct <= 100
+        && data.timeHorizonYears is number && data.timeHorizonYears >= 1 && data.timeHorizonYears <= 50
+        && data.expectedAnnualReturnPct is number && data.expectedAnnualReturnPct >= 0 && data.expectedAnnualReturnPct <= 100
+        && data.compoundingFrequency in ['monthly', 'quarterly', 'annual']
+        && data.inflationRatePct is number && data.inflationRatePct >= 0 && data.inflationRatePct <= 100
+        && data.expenseRatioPct is number && data.expenseRatioPct >= 0 && data.expenseRatioPct <= 25
+        && data.capitalGainsTaxPct is number && data.capitalGainsTaxPct >= 0 && data.capitalGainsTaxPct <= 100
+        && data.activeScenario in ['conservative', 'base', 'aggressive']
+        && data.projectedNominal is number && data.projectedNominal >= 0 && data.projectedNominal <= 100000000000000
+        && data.projectedReal is number && data.projectedReal >= 0 && data.projectedReal <= 100000000000000
+        && data.totalInvested is number && data.totalInvested >= 0 && data.totalInvested <= 100000000000000
+        && data.effectiveCagrPct is number && data.effectiveCagrPct >= -100 && data.effectiveCagrPct <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFcmToken(data, userId) {
+      return data.keys().hasAll(['userId', 'token', 'platform', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'token', 'platform', 'createdAt', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isBoundedString(data.token, 20, 4096)
+        && isBoundedString(data.platform, 1, 64)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data, userId) {
+      return data.keys().hasAll(['userId', 'category', 'description', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'category', 'description', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.category in ['account', 'calculate', 'discount', 'investment']
+        && isBoundedString(data.description, 1, 280)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTrackedDiscount(data) {
+      return data.keys().hasAll([
+          'userId', 'name', 'category', 'originalPrice', 'currentPrice',
+          'targetBudget', 'qualityScore', 'storeName', 'storeUrl', 'location', 'lastUpdated'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'category', 'originalPrice', 'currentPrice',
+          'targetBudget', 'qualityScore', 'storeName', 'storeUrl', 'location',
+          'currencyCode', 'imageUrl', 'lastUpdated'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isBoundedString(data.name, 1, 200)
+        && isBoundedString(data.category, 1, 80)
+        && data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 1000000000000
+        && data.currentPrice is number && data.currentPrice >= 0 && data.currentPrice <= 1000000000000
+        && data.targetBudget is number && data.targetBudget >= 0 && data.targetBudget <= 1000000000000
+        && data.qualityScore is number && data.qualityScore >= 1 && data.qualityScore <= 10
+        && data.storeName is string && data.storeName.size() <= 120
+        && data.storeUrl is string && data.storeUrl.size() <= 1000
+        && (data.storeUrl == '' || data.storeUrl.matches('^https?://.*'))
+        && data.location is string && data.location.size() <= 160
+        && (!('currencyCode' in data) || (isBoundedString(data.currencyCode, 3, 3) && data.currencyCode.matches('^[A-Z]{3}$')))
+        && isOptionalSafeHttpUrl(data, 'imageUrl', 1000)
+        && data.lastUpdated is timestamp;
+    }
+
+    function isValidSearchCache(data, cacheKey) {
+      return data.keys().hasAll(['cacheKey', 'product', 'budget', 'qualityLevel', 'currencyCode', 'results', 'updatedBy', 'createdAt'])
+        && data.keys().hasOnly(['cacheKey', 'product', 'budget', 'qualityLevel', 'currencyCode', 'results', 'updatedBy', 'createdAt'])
+        && isValidId(data.cacheKey)
+        && data.cacheKey == cacheKey
+        && isBoundedString(data.product, 1, 180)
+        && data.budget is number && data.budget >= 0 && data.budget <= 1000000000000
+        && data.qualityLevel in ['Standard', 'High Quality', 'Premium']
+        && isBoundedString(data.currencyCode, 3, 3) && data.currencyCode.matches('^[A-Z]{3}$')
+        && data.results is list && data.results.size() <= 24
+        && (data.results.size() == 0 || data.results[0] is map)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedDeal(data) {
+      return data.keys().hasAll(['userId', 'title', 'originalPrice', 'priceDisplay', 'currencyCode', 'shopName', 'productUrl', 'imageUrl', 'qualityLevel', 'savedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'originalPrice', 'priceDisplay', 'currencyCode', 'shopName', 'productUrl', 'imageUrl', 'qualityLevel', 'rating', 'reviewCount', 'savedAt'])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isBoundedString(data.title, 1, 200)
+        && data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 1000000000000
+        && isBoundedString(data.priceDisplay, 0, 48)
+        && isBoundedString(data.currencyCode, 3, 3) && data.currencyCode.matches('^[A-Z]{3}$')
+        && isBoundedString(data.shopName, 1, 120)
+        && isOptionalSafeHttpUrl(data, 'productUrl', 1000)
+        && isOptionalSafeMediaUrl(data, 'imageUrl', 1000)
+        && data.qualityLevel in ['Standard', 'High Quality', 'Premium']
+        && (!('rating' in data) || data.rating == null || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('reviewCount' in data) || data.reviewCount == null || (data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 100000000))
+        && data.savedAt is timestamp;
+    }
+
+    function isValidAiConversation(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'messageCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'lastMessagePreview', 'messageCount', 'createdAt', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isBoundedString(data.title, 1, 100)
+        && isOptionalBoundedString(data, 'lastMessagePreview', 160)
+        && data.messageCount is number && data.messageCount >= 0 && data.messageCount <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiMessage(data, userId) {
+      return data.keys().hasAll(['userId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'role', 'content', 'cards', 'sources', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.role in ['user', 'assistant']
+        && isBoundedString(data.content, 1, 10000)
+        && (!('cards' in data) || (data.cards is list && data.cards.size() <= 6))
+        && (!('sources' in data) || (data.sources is list && data.sources.size() <= 12))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAiMemory(data, userId) {
+      return data.keys().hasAll(['userId', 'preferredCountry', 'preferredCurrency', 'language', 'riskPreference', 'financialGoals', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'preferredCountry', 'preferredCurrency', 'language', 'riskPreference', 'financialGoals', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isBoundedString(data.preferredCountry, 2, 3) && data.preferredCountry.matches('^[A-Z]{2,3}$')
+        && isBoundedString(data.preferredCurrency, 3, 3) && data.preferredCurrency.matches('^[A-Z]{3}$')
+        && isBoundedString(data.language, 1, 40)
+        && data.riskPreference in ['Safe', 'Medium', 'High Risk', 'Unspecified']
+        && data.financialGoals is list && data.financialGoals.size() <= 5
+        && (data.financialGoals.size() == 0 || data.financialGoals[0] is string)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSearchHistory(data) {
+      return data.keys().hasAll(['userId', 'query', 'sourceFilter', 'locationMode', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'query', 'sourceFilter', 'locationMode', 'maxBudget', 'createdAt'])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isBoundedString(data.query, 1, 180)
+        && data.sourceFilter in ['all', 'ecommerce', 'nearby', 'social_web']
+        && data.locationMode in ['near_me', 'global']
+        && isOptionalNumber(data, 'maxBudget')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDiscountNews(data) {
+      return data.keys().hasAll(['title', 'summary', 'category', 'country', 'impactTag', 'sourceUrl', 'publishedAt'])
+        && data.keys().hasOnly(['title', 'summary', 'category', 'country', 'impactTag', 'sourceName', 'sourceUrl', 'publishedAt'])
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.summary, 1, 400)
+        && data.category in ['ecommerce', 'market', 'grocery']
+        && isBoundedString(data.country, 2, 6) && data.country.matches('^[A-Z]{2,6}$')
+        && isBoundedString(data.impactTag, 1, 48)
+        && isOptionalBoundedString(data, 'sourceName', 80)
+        && isBoundedString(data.sourceUrl, 8, 1000) && data.sourceUrl.matches('^https?://.*')
+        && data.publishedAt is timestamp;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function parentUserExistsAfter(userId) {
+      return existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ---------- /users/{userId} (PII Isolated to Owner Only) ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false; // Never allow scraping the users collection
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'gender', 'profession', 'age', 'religion', 'countryCode', 'currencyCode', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['notifications', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'gender', 'profession', 'age', 'religion', 'countryCode', 'currencyCode', 'theme', 'notifications', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // ---------- /users/{userId}/calculatorHistory/{recordId} ----------
+      match /calculatorHistory/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isValidCalculatorRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(recordId);
+      }
+
+      // ---------- /users/{userId}/savedProducts/{productId} ----------
+      match /savedProducts/{productId} {
+        allow get: if isValidId(userId) && isValidId(productId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(productId)
+          && isValidSavedProduct(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(productId)
+          && isValidSavedProduct(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'priceText', 'numericPrice', 'targetPrice', 'originalPriceText',
+            'savingsText', 'notes', 'priceAlertEnabled', 'verifiedAt', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(productId);
+      }
+
+      // ---------- /users/{userId}/savedInvestments/{investmentId} ----------
+      match /savedInvestments/{investmentId} {
+        allow get: if isValidId(userId) && isValidId(investmentId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(investmentId)
+          && isValidSavedInvestment(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(investmentId)
+          && isValidSavedInvestment(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'riskLevel', 'horizon', 'notes', 'sourceUrl', 'targetBuyPrice', 'priceAlertEnabled', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(investmentId);
+      }
+
+      // ---------- /users/{userId}/investment_scenarios/{scenarioId} ----------
+      match /investment_scenarios/{scenarioId} {
+        allow get: if isValidId(userId) && isValidId(scenarioId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(scenarioId)
+          && isValidInvestmentScenario(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(scenarioId)
+          && isValidInvestmentScenario(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'template', 'currency',
+            'initialPrincipal', 'recurringContribution', 'contributionFrequency',
+            'annualStepUpPct', 'timeHorizonYears', 'expectedAnnualReturnPct',
+            'compoundingFrequency', 'inflationRatePct', 'expenseRatioPct',
+            'capitalGainsTaxPct', 'activeScenario',
+            'projectedNominal', 'projectedReal', 'totalInvested', 'effectiveCagrPct',
+            'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(scenarioId);
+      }
+
+      // ---------- /users/{userId}/fcmTokens/{tokenId} ----------
+      match /fcmTokens/{tokenId} {
+        allow get: if isValidId(userId) && isValidId(tokenId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(tokenId)
+          && isValidFcmToken(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(tokenId)
+          && isValidFcmToken(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['token', 'platform', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(tokenId);
+      }
+
+      // ---------- /users/{userId}/activityLogs/{logId} ----------
+      match /activityLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidActivityLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && parentUserExistsAfter(userId);
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // ---------- /users/{userId}/aiConversations/{conversationId} ----------
+      match /aiConversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidAiConversation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidAiConversation(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMessagePreview', 'messageCount', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(conversationId);
+
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) && isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(conversationId)
+            && isValidId(messageId)
+            && isValidAiMessage(incoming(), userId)
+            && incoming().createdAt == request.time;
+          allow update: if false;
+          allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(conversationId) && isValidId(messageId);
+        }
+      }
+
+      // ---------- /users/{userId}/aiMemory/{prefId} ----------
+      match /aiMemory/{prefId} {
+        allow get: if isValidId(userId) && prefId == 'preferences' && isOwner(userId);
+        allow list: if false;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && prefId == 'preferences'
+          && isValidAiMemory(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && prefId == 'preferences'
+          && isValidAiMemory(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'preferredCountry', 'preferredCurrency', 'language', 'riskPreference', 'financialGoals', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && prefId == 'preferences';
+      }
+    }
+
+    // ---------- /tracked_discounts/{discountId} (Owner-Isolated Smart Discount Tracker) ----------
+    match /tracked_discounts/{discountId} {
+      allow get: if isValidId(discountId) && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(discountId)
+        && isValidTrackedDiscount(incoming())
+        && incoming().lastUpdated == request.time
+        && parentUserExists(request.auth.uid);
+
+      allow update: if isVerified()
+        && isValidId(discountId)
+        && isValidTrackedDiscount(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().lastUpdated == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'originalPrice', 'currentPrice', 'targetBudget',
+          'qualityScore', 'storeName', 'storeUrl', 'location', 'currencyCode', 'imageUrl', 'lastUpdated'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(discountId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // ---------- /search_cache/{cacheKey} (Shared Exact-Key 6h Deal Cache, No List Queries) ----------
+    match /search_cache/{cacheKey} {
+      allow get: if isValidId(cacheKey) && isSignedIn();
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(cacheKey)
+        && isValidSearchCache(incoming(), cacheKey)
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(cacheKey)
+        && isValidSearchCache(incoming(), cacheKey)
+        && incoming().cacheKey == existing().cacheKey
+        && incoming().createdAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['product', 'budget', 'qualityLevel', 'currencyCode', 'results', 'updatedBy', 'createdAt'])
+        && (existing().updatedBy == request.auth.uid || existing().createdAt < request.time - duration.value(6, 'h'));
+
+      allow delete: if false;
+    }
+
+    // ---------- /saved_deals/{dealId} (Owner-Isolated Deal Bookmarks) ----------
+    match /saved_deals/{dealId} {
+      allow get: if isValidId(dealId) && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(dealId)
+        && isValidSavedDeal(incoming())
+        && incoming().savedAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerified()
+        && isValidId(dealId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // ---------- /search_history/{historyId} (Owner-Isolated Recent Deal Searches) ----------
+    match /search_history/{historyId} {
+      allow get: if isValidId(historyId) && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(historyId)
+        && isValidSearchHistory(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(historyId)
+        && isValidSearchHistory(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['query', 'sourceFilter', 'locationMode', 'maxBudget', 'createdAt']);
+
+      allow delete: if isVerified()
+        && isValidId(historyId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // ---------- /discount_news/{newsId} (Publicly Readable Financial Discount & Price News Feed) ----------
+    match /discount_news/{newsId} {
+      allow get: if isValidId(newsId);
+      allow list: if resource.data.category in ['ecommerce', 'market', 'grocery'];
+
+      allow create: if isAdmin()
+        && isValidId(newsId)
+        && isValidDiscountNews(incoming())
+        && incoming().publishedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(newsId)
+        && isValidDiscountNews(incoming())
+        && incoming().publishedAt == existing().publishedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'summary', 'category', 'country', 'impactTag', 'sourceName', 'sourceUrl'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(newsId);
+    }
+
+    // ---------- /admins/{adminId} (Read-Only Admin Authorization Markers) ----------
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

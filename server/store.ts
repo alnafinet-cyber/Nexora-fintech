@@ -12,6 +12,8 @@ export interface StoredUser {
   currencyCode: string;
   gender: string;
   profession: string;
+  age?: number | null;
+  religion?: string;
   avatarDataUrl: string | null;
   emailVerified: boolean;
   termsAcceptedAt: string;
@@ -88,12 +90,30 @@ export interface ActivityItem {
   createdAt: string;
 }
 
+export interface TrackedDiscountRecord {
+  id: string;
+  userId: string;
+  name: string;
+  category: string;
+  originalPrice: number;
+  currentPrice: number;
+  targetBudget: number;
+  qualityScore: number;
+  storeName: string;
+  storeUrl: string;
+  location: string;
+  currencyCode?: string;
+  imageUrl?: string;
+  lastUpdated: string;
+}
+
 interface StoreShape {
   users: StoredUser[];
   sessions: StoredSession[];
   passwordResets: StoredPasswordReset[];
   calculatorHistory: CalculatorRecord[];
   savedProducts: SavedProduct[];
+  trackedDiscounts: TrackedDiscountRecord[];
   savedInvestments: SavedInvestment[];
   activity: ActivityItem[];
 }
@@ -107,6 +127,7 @@ const EMPTY_STORE: StoreShape = {
   passwordResets: [],
   calculatorHistory: [],
   savedProducts: [],
+  trackedDiscounts: [],
   savedInvestments: [],
   activity: [],
 };
@@ -131,6 +152,7 @@ export function readStore(): StoreShape {
       passwordResets: Array.isArray(parsed.passwordResets) ? parsed.passwordResets : [],
       calculatorHistory: Array.isArray(parsed.calculatorHistory) ? parsed.calculatorHistory : [],
       savedProducts: Array.isArray(parsed.savedProducts) ? parsed.savedProducts : [],
+      trackedDiscounts: Array.isArray(parsed.trackedDiscounts) ? parsed.trackedDiscounts : [],
       savedInvestments: Array.isArray(parsed.savedInvestments) ? parsed.savedInvestments : [],
       activity: Array.isArray(parsed.activity) ? parsed.activity : [],
     };
@@ -179,6 +201,8 @@ export function sanitizeUser(user: StoredUser) {
     currencyCode: user.currencyCode,
     gender: user.gender,
     profession: user.profession,
+    age: typeof user.age === 'number' ? user.age : null,
+    religion: user.religion || '',
     avatarDataUrl: user.avatarDataUrl,
     emailVerified: user.emailVerified,
     theme: user.theme,

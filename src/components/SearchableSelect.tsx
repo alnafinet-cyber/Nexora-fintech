@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { ChevronDown, Search, Check } from 'lucide-react';
+import { useLanguage } from '../i18n';
 
 export interface SelectOption {
   value: string;
@@ -26,10 +27,13 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   value,
   onChange,
   options,
-  placeholder = 'Select an option',
-  searchPlaceholder = 'Search…',
+  placeholder,
+  searchPlaceholder,
   disabled = false,
 }) => {
+  const { t } = useLanguage();
+  const resolvedPlaceholder = placeholder || t('ui.select.placeholder');
+  const resolvedSearchPlaceholder = searchPlaceholder || t('ui.select.searchPlaceholder');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -102,7 +106,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               )}
             </>
           ) : (
-            <span className="text-[var(--nx-text-muted)]">{placeholder}</span>
+            <span className="text-[var(--nx-text-muted)]">{resolvedPlaceholder}</span>
           )}
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--nx-text-secondary)] transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -117,13 +121,13 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={resolvedSearchPlaceholder}
               className="w-full bg-transparent text-sm text-[var(--nx-text)] placeholder:text-[var(--nx-text-muted)] focus:outline-none"
             />
           </div>
           <ul role="listbox" className="max-h-60 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-3 text-center text-xs text-[var(--nx-text-muted)]">No matches found</li>
+              <li className="px-3 py-3 text-center text-xs text-[var(--nx-text-muted)]">{t('ui.select.noMatches')}</li>
             ) : (
               filtered.map((opt) => {
                 const active = opt.value === value;

@@ -7,10 +7,15 @@ export function roundMoney(value: number, decimals = 2): number {
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
-export function formatMoney(value: number, currencyCode: string, decimals = 2): string {
+export function formatMoney(
+  value: number,
+  currencyCode: string,
+  decimals = 2,
+  locale = 'en-US'
+): string {
   const safe = Number.isFinite(value) ? roundMoney(value, decimals) : 0;
   try {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currencyCode,
       minimumFractionDigits: decimals,
@@ -18,19 +23,37 @@ export function formatMoney(value: number, currencyCode: string, decimals = 2): 
     }).format(safe);
   } catch {
     const info = getCurrencyByCode(currencyCode);
-    const formatted = Math.abs(safe).toLocaleString('en-US', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    });
+    let formatted: string;
+    try {
+      formatted = Math.abs(safe).toLocaleString(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    } catch {
+      formatted = Math.abs(safe).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
     return `${safe < 0 ? '-' : ''}${info.symbol}${formatted}`;
   }
 }
 
-export function formatCompactNumber(value: number): string {
+export function formatCompactNumber(value: number, locale = 'en-US'): string {
   if (!Number.isFinite(value)) return '0';
-  if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
-  if (Math.abs(value) >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
-  return roundMoney(value, 2).toLocaleString('en-US');
+  try {
+    if (Math.abs(value) >= 1_000) {
+      return new Intl.NumberFormat(locale, {
+        notation: 'compact',
+        maximumFractionDigits: Math.abs(value) >= 1_000_000 ? 2 : 1,
+      }).format(value);
+    }
+    return roundMoney(value, 2).toLocaleString(locale);
+  } catch {
+    if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
+    if (Math.abs(value) >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
+    return roundMoney(value, 2).toLocaleString('en-US');
+  }
 }
 
 export interface CompoundResultPoint {

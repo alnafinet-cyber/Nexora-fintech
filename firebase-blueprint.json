@@ -1,0 +1,368 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and display preferences for Nexora Financial.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 3, "pattern": "^[A-Z]{2,3}$" },
+        "currencyCode": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "gender": { "type": "string", "maxLength": 60 },
+        "profession": { "type": "string", "maxLength": 80 },
+        "age": { "type": "number", "description": "Optional user age in years (1 to 120)." },
+        "religion": { "type": "string", "maxLength": 60, "description": "Optional user religion preference." },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "emailVerified": { "type": "boolean" },
+        "notifications": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "fullName", "countryCode", "currencyCode", "theme", "createdAt", "updatedAt"]
+    },
+    "CalculatorRecord": {
+      "title": "CalculatorRecord",
+      "description": "Saved financial calculation result belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "calculatorType": { "type": "string", "enum": ["income-expense", "budget", "savings", "compound-interest", "loan", "net-worth"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "currencyCode": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "inputs": { "type": "object" },
+        "summary": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "calculatorType", "title", "currencyCode", "inputs", "summary", "createdAt"]
+    },
+    "SavedProduct": {
+      "title": "SavedProduct",
+      "description": "Saved product wishlist and price-tracking entry for a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "retailer": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "priceText": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "numericPrice": { "type": "number" },
+        "targetPrice": { "type": "number" },
+        "originalPriceText": { "type": "string", "maxLength": 64 },
+        "savingsText": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 1000, "pattern": "^https?://.*" },
+        "imageUrl": { "type": "string", "maxLength": 1000, "pattern": "^https?://.*" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 3, "pattern": "^[A-Z]{2,3}$" },
+        "currencyCode": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "priceAlertEnabled": { "type": "boolean" },
+        "verifiedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "retailer", "priceText", "countryCode", "currencyCode", "verifiedAt", "createdAt", "updatedAt"]
+    },
+    "SavedInvestment": {
+      "title": "SavedInvestment",
+      "description": "Personal investment watchlist entry belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assetName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "symbol": { "type": "string", "maxLength": 24 },
+        "category": { "type": "string", "enum": ["Stocks", "ETFs", "Mutual Funds", "Gold", "Cryptocurrency"] },
+        "riskLevel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "horizon": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "sourceUrl": { "type": "string", "maxLength": 1000, "pattern": "^https?://.*" },
+        "targetBuyPrice": { "type": "number" },
+        "priceAlertEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "assetName", "category", "riskLevel", "createdAt", "updatedAt"]
+    },
+    "FcmToken": {
+      "title": "FcmToken",
+      "description": "Firebase Cloud Messaging web push registration token for a user device.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "minLength": 20, "maxLength": 4096 },
+        "platform": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "token", "platform", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Private audit event for user activity and security notifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["account", "calculate", "discount", "investment"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "description", "createdAt"]
+    },
+    "TrackedDiscount": {
+      "title": "TrackedDiscount",
+      "description": "Smart Discount Tracker entry owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "originalPrice": { "type": "number" },
+        "currentPrice": { "type": "number" },
+        "targetBudget": { "type": "number" },
+        "qualityScore": { "type": "number" },
+        "storeName": { "type": "string", "maxLength": 120 },
+        "storeUrl": { "type": "string", "maxLength": 1000, "pattern": "^(|https?://.*)$" },
+        "location": { "type": "string", "maxLength": 160 },
+        "currencyCode": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "imageUrl": { "type": "string", "maxLength": 1000, "pattern": "^https?://.*" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "originalPrice", "currentPrice", "targetBudget", "qualityScore", "storeName", "storeUrl", "location", "lastUpdated"]
+    },
+    "SearchCache": {
+      "title": "SearchCache",
+      "description": "Shared 6-hour cached deal search results keyed by product + budget + qualityLevel.",
+      "type": "object",
+      "properties": {
+        "cacheKey": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "product": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "budget": { "type": "number" },
+        "qualityLevel": { "type": "string", "enum": ["Standard", "High Quality", "Premium"] },
+        "currencyCode": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "results": { "type": "array" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cacheKey", "product", "budget", "qualityLevel", "currencyCode", "results", "updatedBy", "createdAt"]
+    },
+    "SavedDeal": {
+      "title": "SavedDeal",
+      "description": "User-bookmarked original product listing from the Deals search engine.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "originalPrice": { "type": "number" },
+        "priceDisplay": { "type": "string", "maxLength": 48 },
+        "currencyCode": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "shopName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "productUrl": { "type": "string", "maxLength": 1000, "pattern": "^(|https?://.*)$" },
+        "imageUrl": { "type": "string", "maxLength": 1000, "pattern": "^(|https?://.*|/(src/)?assets/[a-zA-Z0-9_\\-/.]+\\.(jpg|jpeg|png|webp|gif|svg))$" },
+        "qualityLevel": { "type": "string", "enum": ["Standard", "High Quality", "Premium"] },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "originalPrice", "priceDisplay", "currencyCode", "shopName", "productUrl", "imageUrl", "qualityLevel", "savedAt"]
+    },
+    "SearchHistory": {
+      "title": "SearchHistory",
+      "description": "Recent product searches owned by a single authenticated user for one-tap re-search.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "sourceFilter": { "type": "string", "enum": ["all", "ecommerce", "nearby", "social_web"] },
+        "locationMode": { "type": "string", "enum": ["near_me", "global"] },
+        "maxBudget": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "query", "sourceFilter", "locationMode", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Metadata for a private Nexora AI chat conversation owned by a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastMessagePreview": { "type": "string", "maxLength": 160 },
+        "messageCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "messageCount", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Individual chat message inside a private Nexora AI conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "cards": { "type": "array" },
+        "sources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "content", "createdAt"]
+    },
+    "AiMemoryPreferences": {
+      "title": "AiMemoryPreferences",
+      "description": "User-controlled preferences remembered by Nexora AI.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "preferredCountry": { "type": "string", "minLength": 2, "maxLength": 3, "pattern": "^[A-Z]{2,3}$" },
+        "preferredCurrency": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "language": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "riskPreference": { "type": "string", "enum": ["Safe", "Medium", "High Risk", "Unspecified"] },
+        "financialGoals": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "preferredCountry", "preferredCurrency", "language", "riskPreference", "financialGoals", "updatedAt"]
+    },
+    "DiscountNews": {
+      "title": "DiscountNews",
+      "description": "Curated financial news alert tracking discounts, retail market offers, and grocery price changes.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["ecommerce", "market", "grocery"] },
+        "country": { "type": "string", "minLength": 2, "maxLength": 6, "pattern": "^[A-Z]{2,6}$" },
+        "impactTag": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "sourceName": { "type": "string", "maxLength": 80 },
+        "sourceUrl": { "type": "string", "minLength": 8, "maxLength": 1000, "pattern": "^https?://.*" },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "summary", "category", "country", "impactTag", "sourceUrl", "publishedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Read-only admin authorization marker document managed outside client SDKs.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin", "super_admin"] }
+      },
+      "required": ["role"]
+    },
+    "InvestmentScenario": {
+      "title": "InvestmentScenario",
+      "description": "Saved Investment Calculator scenario belonging to a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "template": { "type": "string", "enum": ["index-etf", "balanced", "dividend-yield", "custom"] },
+        "currency": { "type": "string", "enum": ["USD", "BDT", "EUR", "GBP"] },
+        "initialPrincipal": { "type": "number" },
+        "recurringContribution": { "type": "number" },
+        "contributionFrequency": { "type": "string", "enum": ["monthly", "quarterly", "annual"] },
+        "annualStepUpPct": { "type": "number" },
+        "timeHorizonYears": { "type": "number" },
+        "expectedAnnualReturnPct": { "type": "number" },
+        "compoundingFrequency": { "type": "string", "enum": ["monthly", "quarterly", "annual"] },
+        "inflationRatePct": { "type": "number" },
+        "expenseRatioPct": { "type": "number" },
+        "capitalGainsTaxPct": { "type": "number" },
+        "activeScenario": { "type": "string", "enum": ["conservative", "base", "aggressive"] },
+        "projectedNominal": { "type": "number" },
+        "projectedReal": { "type": "number" },
+        "totalInvested": { "type": "number" },
+        "effectiveCagrPct": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "template",
+        "currency",
+        "initialPrincipal",
+        "recurringContribution",
+        "contributionFrequency",
+        "annualStepUpPct",
+        "timeHorizonYears",
+        "expectedAnnualReturnPct",
+        "compoundingFrequency",
+        "inflationRatePct",
+        "expenseRatioPct",
+        "capitalGainsTaxPct",
+        "activeScenario",
+        "projectedNominal",
+        "projectedReal",
+        "totalInvested",
+        "effectiveCagrPct",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, country/currency defaults, theme, and notification preferences."
+    },
+    "/users/{userId}/calculatorHistory/{recordId}": {
+      "schema": { "$ref": "#/entities/CalculatorRecord" },
+      "description": "Per-user saved calculator history entries."
+    },
+    "/users/{userId}/savedProducts/{productId}": {
+      "schema": { "$ref": "#/entities/SavedProduct" },
+      "description": "Per-user saved product wishlist and price-tracking alerts."
+    },
+    "/users/{userId}/savedInvestments/{investmentId}": {
+      "schema": { "$ref": "#/entities/SavedInvestment" },
+      "description": "Per-user investment watchlist and price alert targets."
+    },
+    "/users/{userId}/investment_scenarios/{scenarioId}": {
+      "schema": { "$ref": "#/entities/InvestmentScenario" },
+      "description": "Per-user saved Investment Calculator scenarios for loading and side-by-side comparison."
+    },
+    "/users/{userId}/fcmTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmToken" },
+      "description": "Per-user registered FCM Web Push device tokens."
+    },
+    "/users/{userId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Per-user private activity and security event log."
+    },
+    "/users/{userId}/aiConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Per-user Nexora AI conversation threads."
+    },
+    "/users/{userId}/aiConversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Per-user messages within a Nexora AI conversation."
+    },
+    "/users/{userId}/aiMemory/{prefId}": {
+      "schema": { "$ref": "#/entities/AiMemoryPreferences" },
+      "description": "Per-user editable and deletable Nexora AI memory preferences."
+    },
+    "/tracked_discounts/{discountId}": {
+      "schema": { "$ref": "#/entities/TrackedDiscount" },
+      "description": "Top-level Smart Discount Tracker entries strictly isolated to each authenticated owner."
+    },
+    "/search_cache/{cacheKey}": {
+      "schema": { "$ref": "#/entities/SearchCache" },
+      "description": "Exact-key lookup 6-hour deal search result cache (no list queries allowed)."
+    },
+    "/saved_deals/{dealId}": {
+      "schema": { "$ref": "#/entities/SavedDeal" },
+      "description": "Top-level bookmarked deals isolated to each authenticated owner."
+    },
+    "/search_history/{historyId}": {
+      "schema": { "$ref": "#/entities/SearchHistory" },
+      "description": "Top-level recent deal search queries isolated to each authenticated owner."
+    },
+    "/discount_news/{newsId}": {
+      "schema": { "$ref": "#/entities/DiscountNews" },
+      "description": "Publicly readable, admin-curated financial news alerts for e-commerce discounts, market offers, and grocery price updates."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Read-only admin authorization markers; clients can only read their own record and never modify it."
+    }
+  }
+}

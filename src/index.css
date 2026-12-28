@@ -2,46 +2,51 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --nx-bg: #F3F6F4;
-  --nx-bg-secondary: #E9EFEA;
+  /* Distinct Light Mode Palette: Arctic Pearl + Royal Teal + Cobalt Sapphire + Copper Amber */
+  --nx-bg: #EFF4F8;
+  --nx-bg-secondary: #E4ECF3;
   --nx-card: #FFFFFF;
-  --nx-card-elevated: #FAFDFB;
-  --nx-emerald: #008A59;
-  --nx-emerald-bright: #00C982;
-  --nx-emerald-hover: #00734A;
-  --nx-emerald-soft: rgba(0, 138, 89, 0.1);
-  --nx-text: #0C1510;
-  --nx-text-secondary: #485B50;
-  --nx-text-muted: #617469;
-  --nx-border: #D2DDD6;
-  --nx-border-subtle: #E1E9E4;
-  --nx-warning: #B77D10;
-  --nx-warning-soft: rgba(244, 185, 66, 0.18);
-  --nx-error: #C8373D;
-  --nx-error-soft: rgba(240, 93, 98, 0.14);
-  --nx-shadow-card: 0 1px 2px rgba(12, 21, 16, 0.04);
+  --nx-card-elevated: #F8FBFF;
+  --nx-emerald: #0F766E;
+  --nx-emerald-bright: #0D9488;
+  --nx-emerald-hover: #0B5E58;
+  --nx-emerald-soft: rgba(15, 118, 110, 0.11);
+  --nx-accent-blue: #1D4ED8;
+  --nx-accent-blue-soft: rgba(29, 78, 216, 0.1);
+  --nx-accent-amber: #B45309;
+  --nx-accent-amber-soft: rgba(180, 83, 9, 0.11);
+  --nx-text: #0F172A;
+  --nx-text-secondary: #334155;
+  --nx-text-muted: #55657A;
+  --nx-border: #CBD5E1;
+  --nx-border-subtle: #DCE5EF;
+  --nx-warning: #B45309;
+  --nx-warning-soft: rgba(217, 119, 6, 0.14);
+  --nx-error: #BE123C;
+  --nx-error-soft: rgba(190, 18, 60, 0.11);
+  --nx-shadow-card: 0 6px 20px rgba(15, 23, 42, 0.06);
   color-scheme: light;
 }
 
 .dark {
-  --nx-bg: #080C0A;
-  --nx-bg-secondary: #101713;
-  --nx-card: #141D18;
-  --nx-card-elevated: #18231D;
-  --nx-emerald: #00C982;
-  --nx-emerald-bright: #00C982;
-  --nx-emerald-hover: #0A9F6B;
-  --nx-emerald-soft: rgba(0, 201, 130, 0.12);
-  --nx-text: #F5F7F5;
-  --nx-text-secondary: #98A69E;
-  --nx-text-muted: #728279;
-  --nx-border: #24342B;
-  --nx-border-subtle: #1B2720;
+  --nx-bg: #050B09;
+  --nx-bg-secondary: #07100E;
+  --nx-card: #0D1819;
+  --nx-card-elevated: #112221;
+  --nx-emerald: #34E89E;
+  --nx-emerald-bright: #4FF7B2;
+  --nx-emerald-hover: #28D28D;
+  --nx-emerald-soft: rgba(52, 232, 158, 0.14);
+  --nx-text: #F5FBF8;
+  --nx-text-secondary: #A6BAB0;
+  --nx-text-muted: #799085;
+  --nx-border: #1E352F;
+  --nx-border-subtle: #162722;
   --nx-warning: #F4B942;
   --nx-warning-soft: rgba(244, 185, 66, 0.14);
-  --nx-error: #F05D62;
-  --nx-error-soft: rgba(240, 93, 98, 0.14);
-  --nx-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --nx-error: #FF5C5F;
+  --nx-error-soft: rgba(255, 92, 95, 0.14);
+  --nx-shadow-card: 0 10px 28px rgba(0, 0, 0, 0.36);
   color-scheme: dark;
 }
 
@@ -60,7 +65,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html:not(.dark) body {
+  background-image:
+    radial-gradient(ellipse 74% 38% at 14% 0%, rgba(29, 78, 216, 0.1), transparent 62%),
+    radial-gradient(ellipse 70% 34% at 88% 0%, rgba(15, 118, 110, 0.11), transparent 60%),
+    radial-gradient(ellipse 64% 32% at 50% 100%, rgba(180, 83, 9, 0.06), transparent 64%);
+  background-attachment: fixed;
+}
+
 .dark body {
+  background-image:
+    radial-gradient(ellipse 80% 38% at 78% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
+    radial-gradient(ellipse 55% 28% at 12% 0%, rgba(6, 95, 70, 0.16), transparent 58%);
+  background-attachment: fixed;
   letter-spacing: 0.005em;
 }
 
@@ -71,6 +88,32 @@ body {
 .font-mono-num {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+.bidi-isolate {
+  unicode-bidi: isolate;
+}
+
+/* RTL support helpers for Arabic & Urdu */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .group:hover .rtl-flip-shift {
+  transform: scaleX(-1) translateX(2px);
+}
+
+html[dir="rtl"] body {
+  letter-spacing: 0;
+}
+
+/* Respect natural script line-heights for Indic/Arabic/CJK scripts */
+html[lang="bn"] body,
+html[lang="hi"] body,
+html[lang="ur"] body,
+html[lang="ar"] body {
+  letter-spacing: 0;
 }
 
 /* Detailed Nexora Orbital System — smooth 3D-feel concentric paths */
@@ -147,11 +190,11 @@ body {
   50% { transform: rotate(-6deg); }
 }
 
-.nx-orbit-1 { animation: nx-orbit-1 5.2s linear infinite; }
-.nx-orbit-2 { animation: nx-orbit-2 7.8s linear infinite; }
-.nx-orbit-3 { animation: nx-orbit-3 10.6s linear infinite; }
-.nx-ring-spin { animation: nx-ring-spin 28s linear infinite; transform-origin: center; }
-.nx-sun-breathe { animation: nx-sun-breathe 2.8s ease-in-out infinite; transform-origin: center; }
+.nx-orbit-1 { animation: nx-orbit-1 9.5s linear infinite; }
+.nx-orbit-2 { animation: nx-orbit-2 14s linear infinite; }
+.nx-orbit-3 { animation: nx-orbit-3 19s linear infinite; }
+.nx-ring-spin { animation: nx-ring-spin 42s linear infinite; transform-origin: center; }
+.nx-sun-breathe { animation: nx-sun-breathe 5.2s ease-in-out infinite; transform-origin: center; }
 
 .nx-float-slow { animation: nx-float-slow 4s ease-in-out infinite; }
 .nx-hand-calc { animation: nx-hand-calc 3.2s ease-in-out infinite; }
@@ -161,11 +204,552 @@ body {
 .nx-bar-grow { animation: nx-bar-grow 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
 .nx-arm-point { animation: nx-arm-point 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top left; }
 
+/* Living Home Page ambient & micro-interaction animations (compositor-only) */
+@keyframes nx-aurora-drift-1 {
+  0%, 100% { transform: translate3d(-6%, 0%, 0) scale(1); opacity: 0.42; }
+  50% { transform: translate3d(8%, 6%, 0) scale(1.12); opacity: 0.62; }
+}
+
+@keyframes nx-aurora-drift-2 {
+  0%, 100% { transform: translate3d(5%, 2%, 0) scale(1.05); opacity: 0.28; }
+  50% { transform: translate3d(-7%, -4%, 0) scale(0.96); opacity: 0.46; }
+}
+
+@keyframes nx-hero-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes nx-card-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes nx-card-float-b {
+  0%, 100% { transform: translate3d(0, -1px, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+@keyframes nx-shimmer-sweep {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes nx-ribbon-flow {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -120; }
+}
+
+@keyframes nx-wave-greet {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(16deg); }
+  36% { transform: rotate(-10deg); }
+  54% { transform: rotate(14deg); }
+  72% { transform: rotate(-4deg); }
+}
+
+@keyframes nx-marquee-slow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes nx-orbit-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* Pro-grade surface-attached & precision vault animations */
+@keyframes nx-bezel-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes nx-inf-trace {
+  0% { stroke-dasharray: 48 640; stroke-dashoffset: 0; }
+  100% { stroke-dasharray: 48 640; stroke-dashoffset: -688; }
+}
+
+@keyframes nx-vault-bar-pulse {
+  0%, 100% { transform: scaleY(0.72); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 0.92; }
+}
+
+@keyframes nx-glass-sweep {
+  0%, 58% { transform: translateX(-110%) skewX(-22deg); opacity: 0; }
+  66% { opacity: 1; }
+  84%, 100% { transform: translateX(340%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes nx-caustic-sweep {
+  0%, 100% { transform: translate3d(-25%, 0, 0) rotate(22deg); opacity: 0.35; }
+  50% { transform: translate3d(265%, 0, 0) rotate(22deg); opacity: 0.8; }
+}
+
+@keyframes nx-scan-laser {
+  0%, 100% { transform: translateY(0%); opacity: 0.25; }
+  50% { transform: translateY(56px); opacity: 0.95; }
+}
+
+.nx-aurora-1 { animation: nx-aurora-drift-1 14s ease-in-out infinite; will-change: transform, opacity; }
+.nx-aurora-2 { animation: nx-aurora-drift-2 18s ease-in-out infinite; will-change: transform, opacity; }
+.nx-hero-float { animation: nx-hero-float 5.2s ease-in-out infinite; will-change: transform; }
+.nx-card-float-a { animation: nx-card-float-a 4.8s ease-in-out infinite; }
+.nx-card-float-b { animation: nx-card-float-b 5.6s ease-in-out infinite 0.7s; }
+.nx-card-float-c { animation: nx-card-float-a 5.1s ease-in-out infinite 1.3s; }
+.nx-shimmer-line { animation: nx-shimmer-sweep 4.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite; }
+.nx-ribbon-flow { stroke-dasharray: 28 32; animation: nx-ribbon-flow 6.5s linear infinite; }
+.nx-ribbon-flow-slow { stroke-dasharray: 18 28; animation: nx-ribbon-flow 9.5s linear infinite; }
+.nx-wave-greet { animation: nx-wave-greet 2.2s ease-in-out 0.4s 1; transform-origin: 70% 70%; display: inline-block; }
+.nx-wave-greet:hover { animation: nx-wave-greet 1.4s ease-in-out 1; }
+.nx-orbit-reverse { animation: nx-orbit-reverse 34s linear infinite; transform-origin: center; }
+.nx-bezel-slow { animation: nx-bezel-rotate 90s linear infinite; transform-origin: 140px 140px; }
+.nx-inf-trace { animation: nx-inf-trace 5.8s linear infinite; }
+.nx-vault-bar { animation: nx-vault-bar-pulse 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-glass-sweep { animation: nx-glass-sweep 7.4s ease-in-out infinite; will-change: transform, opacity; }
+.nx-caustic-sweep { animation: nx-caustic-sweep 22s ease-in-out infinite; will-change: transform, opacity; }
+.nx-scan-laser { animation: nx-scan-laser 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+/* Domain-authentic live animations for Calculate / Discount / Investment */
+@keyframes nx-calc-key {
+  0%, 72%, 100% { opacity: 0.28; transform: scale(1); }
+  12%, 24% { opacity: 1; transform: scale(0.92); }
+}
+@keyframes nx-calc-donut-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nx-calc-bar-balance {
+  0%, 100% { transform: scaleX(0.55); opacity: 0.65; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+@keyframes nx-calc-eq-scroll {
+  0%, 100% { transform: translateY(0px); opacity: 0.65; }
+  50% { transform: translateY(-2.5px); opacity: 1; }
+}
+
+@keyframes nx-disc-radar {
+  0% { transform: scale(0.35); opacity: 0.72; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes nx-disc-laser-y {
+  0%, 100% { transform: translateY(-24px); opacity: 0.35; }
+  50% { transform: translateY(24px); opacity: 1; }
+}
+@keyframes nx-disc-laser-stage {
+  0%, 100% { transform: translateY(-44px); opacity: 0.3; }
+  50% { transform: translateY(44px); opacity: 1; }
+}
+@keyframes nx-disc-tag-tilt {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes nx-disc-drop-beam {
+  0% { stroke-dashoffset: 180; opacity: 0.25; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.35; }
+}
+
+@keyframes nx-inv-candle-a {
+  0%, 100% { transform: scaleY(0.86); }
+  50% { transform: scaleY(1.12); }
+}
+@keyframes nx-inv-candle-b {
+  0%, 100% { transform: scaleY(1.08); }
+  50% { transform: scaleY(0.82); }
+}
+@keyframes nx-inv-volume {
+  0%, 100% { transform: scaleY(0.42); opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 0.85; }
+}
+@keyframes nx-inv-radar-tip {
+  0% { transform: scale(0.6); opacity: 0.85; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes nx-inv-grid-drift {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -48; }
+}
+@keyframes nx-option-sheen {
+  0%, 52% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  62% { opacity: 0.9; }
+  78%, 100% { transform: translateX(280%) skewX(-20deg); opacity: 0; }
+}
+@keyframes nx-hairline-flow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.nx-calc-key { animation: nx-calc-key 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.nx-calc-donut-spin { animation: nx-calc-donut-spin 34s linear infinite; transform-box: fill-box; transform-origin: center; }
+.nx-calc-donut-rev { animation: nx-calc-donut-spin 46s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+.nx-calc-bar-balance { animation: nx-calc-bar-balance 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+.nx-calc-eq-scroll { animation: nx-calc-eq-scroll 2.8s ease-in-out infinite; }
+
+.nx-disc-radar { animation: nx-disc-radar 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+.nx-disc-radar-fast { animation: nx-disc-radar 1.7s cubic-bezier(0.16, 1, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+.nx-disc-laser-y { animation: nx-disc-laser-y 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.nx-disc-laser-stage { animation: nx-disc-laser-stage 2.9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.nx-disc-laser-stage-fast { animation: nx-disc-laser-stage 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.nx-disc-tag-tilt { animation: nx-disc-tag-tilt 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.nx-disc-drop-beam { stroke-dasharray: 42 138; animation: nx-disc-drop-beam 3.4s linear infinite; }
+
+.nx-inv-candle-a { animation: nx-inv-candle-a 3.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-inv-candle-b { animation: nx-inv-candle-b 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-inv-volume { animation: nx-inv-volume 3.1s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-inv-radar-tip { animation: nx-inv-radar-tip 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+.nx-inv-grid-drift { stroke-dasharray: 4 8; animation: nx-inv-grid-drift 10s linear infinite; }
+.nx-option-sheen { animation: nx-option-sheen 6.4s ease-in-out infinite; will-change: transform, opacity; }
+.nx-hairline-flow { animation: nx-hairline-flow 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; will-change: transform; }
+
+/* Photorealistic Studio 3D Motion Layers */
+@keyframes nx-studio-kenburns {
+  0%, 100% { transform: scale(1.03) translate3d(0%, 0%, 0); }
+  50% { transform: scale(1.09) translate3d(-0.8%, -1.2%, 0); }
+}
+@keyframes nx-studio-pendulum {
+  0%, 100% { transform: rotate(-1.6deg) scale(1.05); }
+  50% { transform: rotate(1.6deg) scale(1.08); }
+}
+@keyframes nx-studio-sheen {
+  0%, 42% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  54% { opacity: 0.72; }
+  70%, 100% { transform: translateX(280%) skewX(-24deg); opacity: 0; }
+}
+@keyframes nx-studio-scan {
+  0%, 100% { transform: translateY(-28px); opacity: 0; }
+  14%, 86% { opacity: 0.92; }
+  50% { transform: translateY(38px); opacity: 1; }
+}
+@keyframes nx-studio-lcd-pulse {
+  0%, 100% { opacity: 0.14; transform: scale(0.95); }
+  50% { opacity: 0.42; transform: scale(1.08); }
+}
+@keyframes nx-studio-mote {
+  0% { transform: translate3d(0, 12px, 0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.85; }
+  75% { opacity: 0.65; }
+  100% { transform: translate3d(6px, -46px, 0) scale(1.05); opacity: 0; }
+}
+@keyframes nx-news-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.nx-news-marquee {
+  display: flex;
+  width: max-content;
+  animation: nx-news-marquee 32s linear infinite;
+  will-change: transform;
+}
+.nx-news-marquee:hover,
+.nx-news-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+.nx-studio-kenburns { animation: nx-studio-kenburns 9.5s ease-in-out infinite; will-change: transform; }
+.nx-studio-pendulum { animation: nx-studio-pendulum 6.4s ease-in-out infinite; transform-origin: 50% 4%; will-change: transform; }
+.nx-studio-sheen { animation: nx-studio-sheen 6.8s ease-in-out infinite; will-change: transform, opacity; }
+.nx-studio-scan { animation: nx-studio-scan 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; will-change: transform, opacity; }
+.nx-studio-scan-fast { animation: nx-studio-scan 1.45s cubic-bezier(0.45, 0, 0.55, 1) infinite; will-change: transform, opacity; }
+.nx-studio-lcd-pulse { animation: nx-studio-lcd-pulse 3.8s ease-in-out infinite; will-change: transform, opacity; }
+.nx-studio-mote { animation: nx-studio-mote 4.6s ease-in-out infinite; will-change: transform, opacity; }
+
+/* Unified Nexora Emerald-Cyan vivid motion layers */
+@keyframes nx-studio-sway-clear {
+  0%, 100% { transform: rotate(-2.8deg) scale(1.09); }
+  50% { transform: rotate(2.8deg) scale(1.13); }
+}
+@keyframes nx-scan-sheet {
+  0% { transform: translateY(-85%); opacity: 0; }
+  18%, 76% { opacity: 0.9; }
+  100% { transform: translateY(85%); opacity: 0; }
+}
+@keyframes nx-radar-wave {
+  0% { transform: scale(0.55); opacity: 0.4; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes nx-bracket-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(0.95); opacity: 0.85; }
+}
+@keyframes nx-bar-cascade {
+  0%, 100% { transform: scaleY(0.76); opacity: 0.72; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes nx-border-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes nx-comet-path {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  14%, 82% { opacity: 0.92; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes nx-lcd-sweep {
+  0% { transform: translateX(-110%); opacity: 0; }
+  22%, 78% { opacity: 0.85; }
+  100% { transform: translateX(220%); opacity: 0; }
+}
+@keyframes nx-ring-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nx-ring-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes nx-page-glow-drift {
+  0%, 100% { transform: translate3d(-3%, 0%, 0); opacity: 0.32; }
+  50% { transform: translate3d(3%, 2%, 0); opacity: 0.5; }
+}
+
+.nx-studio-sway-clear { animation: nx-studio-sway-clear 10s ease-in-out infinite; transform-origin: 50% 6%; will-change: transform; }
+.nx-scan-sheet { animation: nx-scan-sheet 7.5s cubic-bezier(0.42, 0, 0.58, 1) infinite; will-change: transform, opacity; }
+.nx-scan-sheet-fast { animation: nx-scan-sheet 3.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; will-change: transform, opacity; }
+.nx-radar-wave { animation: nx-radar-wave 6.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; will-change: transform, opacity; }
+.nx-radar-wave-fast { animation: nx-radar-wave 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; will-change: transform, opacity; }
+.nx-bracket-pulse { animation: nx-bracket-pulse 6s ease-in-out infinite; will-change: transform, opacity; }
+.nx-bar-cascade { animation: nx-bar-cascade 5.2s ease-in-out infinite; transform-origin: bottom center; will-change: transform, opacity; }
+.nx-border-sweep { animation: nx-border-sweep 16s linear infinite; will-change: transform; }
+.nx-comet-path { stroke-dasharray: 20 80; animation: nx-comet-path 7.5s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.nx-lcd-sweep { animation: nx-lcd-sweep 6.8s cubic-bezier(0.42, 0, 0.58, 1) infinite; will-change: transform, opacity; }
+.nx-ring-cw { animation: nx-ring-cw 36s linear infinite; transform-origin: center; }
+.nx-ring-ccw { animation: nx-ring-ccw 48s linear infinite; transform-origin: center; }
+.nx-page-glow-drift { animation: nx-page-glow-drift 18s ease-in-out infinite; will-change: transform, opacity; }
+
+/* Option-specific renamed visual effects (calm, silky luxury pacing) */
+@keyframes nx-emblem-pulse {
+  0%, 100% { opacity: 0.82; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+@keyframes nx-shop-check-cycle {
+  0%, 100% { opacity: 0.68; transform: scale(0.95); }
+  45%, 65% { opacity: 1; transform: scale(1); }
+}
+@keyframes nx-shop-tally-bar {
+  0%, 100% { transform: scaleX(0.66); opacity: 0.85; }
+  50% { transform: scaleX(0.94); opacity: 1; }
+}
+@keyframes nx-ledger-tick {
+  0% { transform: translateX(-8%); opacity: 0; }
+  25%, 75% { opacity: 0.72; }
+  100% { transform: translateX(8%); opacity: 0; }
+}
+@keyframes nx-inv-dial-gold {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nx-inv-spark-rise {
+  0% { transform: translate3d(0, 10px, 0) scale(0.7); opacity: 0; }
+  30%, 65% { opacity: 0.7; }
+  100% { transform: translate3d(0, -26px, 0) scale(1); opacity: 0; }
+}
+
+.nx-emblem-pulse { animation: nx-emblem-pulse 5.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.nx-shop-check-cycle { animation: nx-shop-check-cycle 7.2s ease-in-out infinite; transform-origin: center; will-change: transform, opacity; }
+.nx-shop-tally-bar { animation: nx-shop-tally-bar 8.4s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-origin: left center; will-change: transform, opacity; }
+.nx-ledger-tick { animation: nx-ledger-tick 7.5s ease-in-out infinite; will-change: transform, opacity; }
+.nx-inv-dial-gold { animation: nx-inv-dial-gold 42s linear infinite; transform-origin: center; }
+.nx-inv-spark-rise { animation: nx-inv-spark-rise 9.5s ease-in-out infinite; will-change: transform, opacity; }
+
+@keyframes nx-wave-flow {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes nx-gauge-sweep {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(30deg); }
+}
+@keyframes nx-sym-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.3; }
+  50% { transform: translate3d(0, -5px, 0); opacity: 0.68; }
+}
+@keyframes nx-bar-shift {
+  0%, 100% { transform: scaleX(0.88); opacity: 0.88; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+@keyframes nx-row-glow {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
+@keyframes nx-ambient-breathe {
+  0%, 100% { transform: scale(0.96); opacity: 0.48; }
+  50% { transform: scale(1.05); opacity: 0.78; }
+}
+
+.nx-wave-flow { stroke-dasharray: 100; animation: nx-wave-flow 10s linear infinite; }
+.nx-gauge-sweep { animation: nx-gauge-sweep 10.5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.nx-sym-drift { animation: nx-sym-drift 9s ease-in-out infinite; will-change: transform, opacity; }
+.nx-bar-shift { animation: nx-bar-shift 7.2s ease-in-out infinite; transform-origin: left center; will-change: transform, opacity; }
+.nx-row-glow { animation: nx-row-glow 7.2s ease-in-out infinite; will-change: opacity; }
+.nx-ambient-breathe { animation: nx-ambient-breathe 12s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes nx-shimmer-glide {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(240%); }
+}
+.nx-shimmer-glide { animation: nx-shimmer-glide 4.2s cubic-bezier(0.37, 0, 0.63, 1) infinite; will-change: transform; }
+
+@keyframes nx-shop-float {
+  0%, 100% { transform: translate3d(0, 2px, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+@keyframes nx-shop-row-pulse {
+  0%, 100% { transform: translateX(0); opacity: 0.84; }
+  30%, 50% { transform: translateX(3px); opacity: 1; }
+}
+@keyframes nx-shop-bar-breathe {
+  0%, 100% { transform: scaleX(0.92); opacity: 0.88; }
+  45%, 60% { transform: scaleX(1); opacity: 1; }
+}
+.nx-shop-float { animation: nx-shop-float 6.4s ease-in-out infinite; will-change: transform; }
+.nx-shop-row-pulse { animation: nx-shop-row-pulse 5.4s ease-in-out infinite; will-change: transform, opacity; }
+.nx-shop-bar-breathe { animation: nx-shop-bar-breathe 5.4s ease-in-out infinite; transform-origin: left center; will-change: transform, opacity; }
+
+/* Circular time-of-day city-and-finance hero scene animations */
+@keyframes nx-city-border-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.035); opacity: 0.92; }
+}
+@keyframes nx-city-orbit-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nx-city-cloud-drift {
+  0% { transform: translateX(-18px); }
+  50% { transform: translateX(18px); }
+  100% { transform: translateX(-18px); }
+}
+@keyframes nx-city-boat-drift {
+  0% { transform: translateX(-28px); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateX(52px); opacity: 0; }
+}
+@keyframes nx-city-water-ripple {
+  0%, 100% { transform: translateX(-6px); opacity: 0.38; }
+  50% { transform: translateX(6px); opacity: 0.78; }
+}
+@keyframes nx-city-star-twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@keyframes nx-city-mote-float {
+  0% { transform: translate3d(0, 12px, 0) scale(0.7); opacity: 0; }
+  25%, 70% { opacity: 0.85; }
+  100% { transform: translate3d(8px, -30px, 0) scale(1.05); opacity: 0; }
+}
+@keyframes nx-city-bird-glide {
+  0%, 100% { transform: translate3d(-12px, 2px, 0); }
+  50% { transform: translate3d(14px, -4px, 0); }
+}
+@keyframes nx-city-curve-glow {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+@keyframes nx-city-beacon-blink {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes nx-city-window-shimmer {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+.nx-city-border-pulse { animation: nx-city-border-pulse 5.2s ease-in-out infinite; will-change: transform, opacity; }
+.nx-city-orbit-slow { animation: nx-city-orbit-slow 38s linear infinite; transform-origin: center; will-change: transform; }
+.nx-city-cloud-drift { animation: nx-city-cloud-drift 22s ease-in-out infinite; will-change: transform; }
+.nx-city-boat-drift { animation: nx-city-boat-drift 26s linear infinite; will-change: transform, opacity; }
+.nx-city-water-ripple { animation: nx-city-water-ripple 6.8s ease-in-out infinite; will-change: transform, opacity; }
+.nx-city-star-twinkle { animation: nx-city-star-twinkle 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.nx-city-mote-float { animation: nx-city-mote-float 8.4s ease-in-out infinite; will-change: transform, opacity; }
+.nx-city-bird-glide { animation: nx-city-bird-glide 14s ease-in-out infinite; will-change: transform; }
+.nx-city-curve-glow { animation: nx-city-curve-glow 4.6s ease-in-out infinite; will-change: opacity; }
+.nx-city-beacon-blink { animation: nx-city-beacon-blink 3.2s ease-in-out infinite; will-change: opacity; }
+.nx-city-window-shimmer { animation: nx-city-window-shimmer 5.6s ease-in-out infinite; will-change: opacity; }
+
+@keyframes nx-city-kenburns {
+  0%, 100% { transform: scale(1.01) translate3d(0, 0, 0); }
+  50% { transform: scale(1.065) translate3d(-1%, -0.8%, 0); }
+}
+.nx-city-kenburns { animation: nx-city-kenburns 22s ease-in-out infinite; will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
   .nx-orbit-1,
   .nx-orbit-2,
   .nx-orbit-3,
   .nx-ring-spin,
+  .nx-orbit-reverse,
+  .nx-bezel-slow,
+  .nx-inf-trace,
+  .nx-vault-bar,
+  .nx-glass-sweep,
+  .nx-caustic-sweep,
+  .nx-scan-laser,
+  .nx-calc-key,
+  .nx-calc-donut-spin,
+  .nx-calc-donut-rev,
+  .nx-calc-bar-balance,
+  .nx-calc-eq-scroll,
+  .nx-disc-radar,
+  .nx-disc-radar-fast,
+  .nx-disc-laser-y,
+  .nx-disc-laser-stage,
+  .nx-disc-laser-stage-fast,
+  .nx-disc-tag-tilt,
+  .nx-disc-drop-beam,
+  .nx-inv-candle-a,
+  .nx-inv-candle-b,
+  .nx-inv-volume,
+  .nx-inv-radar-tip,
+  .nx-inv-grid-drift,
+  .nx-option-sheen,
+  .nx-hairline-flow,
+  .nx-studio-kenburns,
+  .nx-studio-pendulum,
+  .nx-studio-sheen,
+  .nx-studio-scan,
+  .nx-studio-scan-fast,
+  .nx-studio-lcd-pulse,
+  .nx-studio-mote,
+  .nx-studio-sway-clear,
+  .nx-scan-sheet,
+  .nx-scan-sheet-fast,
+  .nx-radar-wave,
+  .nx-radar-wave-fast,
+  .nx-bracket-pulse,
+  .nx-bar-cascade,
+  .nx-border-sweep,
+  .nx-comet-path,
+  .nx-lcd-sweep,
+  .nx-shimmer-glide,
+  .nx-shop-float,
+  .nx-shop-row-pulse,
+  .nx-shop-bar-breathe,
+  .nx-city-border-pulse,
+  .nx-city-orbit-slow,
+  .nx-city-cloud-drift,
+  .nx-city-boat-drift,
+  .nx-city-water-ripple,
+  .nx-city-star-twinkle,
+  .nx-city-mote-float,
+  .nx-city-bird-glide,
+  .nx-city-curve-glow,
+  .nx-city-beacon-blink,
+  .nx-city-window-shimmer,
+  .nx-city-kenburns,
+  .nx-ring-cw,
+  .nx-ring-ccw,
+  .nx-page-glow-drift,
+  .nx-emblem-pulse,
+  .nx-shop-check-cycle,
+  .nx-shop-tally-bar,
+  .nx-ledger-tick,
+  .nx-inv-dial-gold,
+  .nx-inv-spark-rise,
+  .nx-wave-flow,
+  .nx-gauge-sweep,
+  .nx-sym-drift,
+  .nx-bar-shift,
+  .nx-row-glow,
+  .nx-ambient-breathe,
   .nx-sun-breathe,
   .nx-float-slow,
   .nx-hand-calc,
@@ -173,7 +757,18 @@ body {
   .nx-card-rise-1,
   .nx-card-rise-2,
   .nx-bar-grow,
-  .nx-arm-point {
+  .nx-arm-point,
+  .nx-aurora-1,
+  .nx-aurora-2,
+  .nx-hero-float,
+  .nx-card-float-a,
+  .nx-card-float-b,
+  .nx-card-float-c,
+  .nx-shimmer-line,
+  .nx-ribbon-flow,
+  .nx-ribbon-flow-slow,
+  .nx-wave-greet,
+  .nx-news-marquee {
     animation: none !important;
   }
 }
@@ -197,4 +792,509 @@ body {
 /* Safe area padding for mobile bottom nav */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+ * Theme-Aware Home Surface Classes (Dark Mode pixel-identical, crisp Light Mode)
+ * ========================================================================== */
+.nx-home-canvas {
+  background:
+    radial-gradient(ellipse 72% 40% at 14% 4%, rgba(29, 78, 216, 0.11), transparent 62%),
+    radial-gradient(ellipse 78% 42% at 86% 8%, rgba(15, 118, 110, 0.12), transparent 62%),
+    radial-gradient(ellipse 68% 36% at 54% 52%, rgba(180, 83, 9, 0.07), transparent 64%),
+    linear-gradient(180deg, #F3F7FC 0%, #EBF2F8 52%, #F4F7FA 100%);
+  color: #0F172A;
+}
+
+.dark .nx-home-canvas {
+  background:
+    radial-gradient(ellipse 72% 40% at 14% 4%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(ellipse 78% 42% at 86% 8%, rgba(52, 232, 158, 0.17), transparent 62%),
+    radial-gradient(ellipse 68% 36% at 54% 46%, rgba(251, 191, 36, 0.09), transparent 64%),
+    linear-gradient(180deg, #05080F 0%, #070C16 50%, #060911 100%);
+  color: #FFFFFF;
+}
+
+.nx-home-balance-card {
+  background:
+    radial-gradient(ellipse 58% 60% at 8% 8%, rgba(15, 118, 110, 0.09), transparent 68%),
+    radial-gradient(ellipse 56% 58% at 54% 12%, rgba(29, 78, 216, 0.1), transparent 68%),
+    radial-gradient(ellipse 55% 65% at 94% 88%, rgba(180, 83, 9, 0.09), transparent 68%),
+    linear-gradient(155deg, #FFFFFF 0%, #F4F8FD 100%);
+}
+
+.dark .nx-home-balance-card {
+  background:
+    radial-gradient(ellipse 58% 60% at 8% 8%, rgba(52, 232, 158, 0.14), transparent 68%),
+    radial-gradient(ellipse 56% 58% at 54% 12%, rgba(56, 189, 248, 0.13), transparent 68%),
+    radial-gradient(ellipse 55% 65% at 94% 88%, rgba(251, 191, 36, 0.13), transparent 68%),
+    linear-gradient(155deg, rgba(13, 21, 34, 0.95) 0%, rgba(8, 13, 24, 0.97) 100%);
+}
+
+.nx-home-helper-card {
+  background:
+    radial-gradient(ellipse 56% 64% at 10% 8%, rgba(29, 78, 216, 0.08), transparent 65%),
+    radial-gradient(ellipse 54% 62% at 92% 92%, rgba(180, 83, 9, 0.08), transparent 65%),
+    linear-gradient(155deg, #FFFFFF 0%, #F2F6FB 100%);
+}
+
+.dark .nx-home-helper-card {
+  background:
+    radial-gradient(ellipse 56% 64% at 10% 8%, rgba(56, 189, 248, 0.12), transparent 65%),
+    radial-gradient(ellipse 54% 62% at 92% 92%, rgba(251, 191, 36, 0.1), transparent 65%),
+    linear-gradient(155deg, #0C1322 0%, #070C16 100%);
+}
+
+/* ==========================================================================
+ * Full-App Light Mode Adaptation (applies strictly when html does NOT have .dark)
+ * Converts hardcoded dark-obsidian surfaces, borders, and white text inside
+ * pillars, home cards, modals, and sub-tools into crisp high-contrast Light Mode.
+ * Dark Mode (.dark) is 100% untouched.
+ * ========================================================================== */
+html:not(.dark) {
+  background-color: #EFF4F8;
+  color: #0F172A;
+}
+
+/* Convert hardcoded arbitrary inline dark linear-gradients (headers/banners) to airy Pearl-Sapphire-Teal daylight */
+html:not(.dark) [class*="bg-[linear-gradient("][class*="#07"],
+html:not(.dark) [class*="bg-[linear-gradient("][class*="#08"],
+html:not(.dark) [class*="bg-[linear-gradient("][class*="#09"],
+html:not(.dark) [class*="bg-[linear-gradient("][class*="#0B1"],
+html:not(.dark) [class*="bg-[linear-gradient("][class*="#0B2"],
+html:not(.dark) [class*="bg-[linear-gradient("][class*="#1B1"] {
+  background-image: linear-gradient(155deg, #FFFFFF 0%, #EEF4FC 56%, #ECFDFB 100%) !important;
+  color: #0F172A;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+}
+
+/* Distinct Light Mode accent color harmonization (Teal / Cobalt Sapphire / Copper Amber).
+ * Exact token matching (~=) prevents hover:/group-hover:bg-[#...] from locking solid before hover. */
+html:not(.dark) [class~="bg-[#10B981]"],
+html:not(.dark) [class~="bg-[#34E89E]"],
+html:not(.dark) [class~="bg-[#34D399]"],
+html:not(.dark) [class~="bg-[#29D48E]"],
+html:not(.dark) [class~="bg-[#4FF7B2]"],
+html:not(.dark) [class~="bg-[#52F0B0]"] {
+  background-color: #0F766E !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) [class~="bg-[#06B6D4]"],
+html:not(.dark) [class~="bg-[#22D3EE]"],
+html:not(.dark) [class~="bg-[#38BDF8]"],
+html:not(.dark) [class~="bg-[#60A5FA]"],
+html:not(.dark) [class~="bg-[#7DD3FC]"] {
+  background-color: #1D4ED8 !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) [class~="bg-[#FBBF24]"],
+html:not(.dark) [class~="bg-[#FCD34D]"] {
+  background-color: #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+/* Soft daylight tints for translucent accent pills & cards (non-prefixed tokens only) */
+html:not(.dark) :is([class^="bg-[#10B981]/"], [class*=" bg-[#10B981]/"], [class^="bg-[#34E89E]/"], [class*=" bg-[#34E89E]/"], [class^="bg-[#34D399]/"], [class*=" bg-[#34D399]/"]) {
+  background-color: rgba(15, 118, 110, 0.1) !important;
+}
+
+html:not(.dark) :is([class^="bg-[#06B6D4]/"], [class*=" bg-[#06B6D4]/"], [class^="bg-[#22D3EE]/"], [class*=" bg-[#22D3EE]/"], [class^="bg-[#38BDF8]/"], [class*=" bg-[#38BDF8]/"]) {
+  background-color: rgba(29, 78, 216, 0.09) !important;
+}
+
+html:not(.dark) :is([class^="bg-[#FBBF24]/"], [class*=" bg-[#FBBF24]/"], [class^="bg-[#F59E0B]/"], [class*=" bg-[#F59E0B]/"]) {
+  background-color: rgba(180, 83, 9, 0.1) !important;
+}
+
+/* Hardcoded dark neutral backgrounds → crisp alabaster & frosted white cards.
+ * Exact 3-char hex prefixes guarantee zero collision with emerald (#10B981, #059669),
+ * cyan (#06B6D4, #22D3EE), teal (#0D9488), or sky/amber/rose accent fills. */
+html:not(.dark) [class*="bg-[#040"],
+html:not(.dark) [class*="bg-[#041"],
+html:not(.dark) [class*="bg-[#050"],
+html:not(.dark) [class*="bg-[#051"],
+html:not(.dark) [class*="bg-[#060"],
+html:not(.dark) [class*="bg-[#061"],
+html:not(.dark) [class*="bg-[#070"],
+html:not(.dark) [class*="bg-[#071"],
+html:not(.dark) [class*="bg-[#080"],
+html:not(.dark) [class*="bg-[#081"],
+html:not(.dark) [class*="bg-[#090"],
+html:not(.dark) [class*="bg-[#091"],
+html:not(.dark) [class*="bg-[#0A1"],
+html:not(.dark) [class*="bg-[#0B1"],
+html:not(.dark) [class*="bg-[#0C0"],
+html:not(.dark) [class*="bg-[#0C1"],
+html:not(.dark) [class*="bg-[#0C2"],
+html:not(.dark) [class*="bg-[#0D0"],
+html:not(.dark) [class*="bg-[#0D1"],
+html:not(.dark) [class*="bg-[#0D2"],
+html:not(.dark) [class*="bg-[#0E1"],
+html:not(.dark) [class*="bg-[#0E2"],
+html:not(.dark) [class*="bg-[#0F1"] {
+  background-color: #FFFFFF !important;
+  color: #0F172A;
+}
+
+html:not(.dark) [class*="bg-[#100"],
+html:not(.dark) [class*="bg-[#101"],
+html:not(.dark) [class*="bg-[#102"],
+html:not(.dark) [class*="bg-[#112"],
+html:not(.dark) [class*="bg-[#120"],
+html:not(.dark) [class*="bg-[#131"],
+html:not(.dark) [class*="bg-[#132"],
+html:not(.dark) [class*="bg-[#133"],
+html:not(.dark) [class*="bg-[#140"],
+html:not(.dark) [class*="bg-[#141"],
+html:not(.dark) [class*="bg-[#150"],
+html:not(.dark) [class*="bg-[#161"],
+html:not(.dark) [class*="bg-[#162"],
+html:not(.dark) [class*="bg-[#171"],
+html:not(.dark) [class*="bg-[#181"],
+html:not(.dark) [class*="bg-[#1A1"],
+html:not(.dark) [class*="bg-[#1B1"],
+html:not(.dark) [class*="bg-[#1C1"],
+html:not(.dark) [class*="bg-[#1E1"],
+html:not(.dark) [class*="bg-[#1E2"],
+html:not(.dark) [class*="bg-[#201"],
+html:not(.dark) [class*="bg-[#211"],
+html:not(.dark) [class*="bg-[#231"],
+html:not(.dark) [class*="bg-[#261"],
+html:not(.dark) [class*="bg-[#271"],
+html:not(.dark) [class*="bg-[#2B1"],
+html:not(.dark) [class*="bg-[#382"],
+html:not(.dark) [class*="bg-[#3B2"],
+html:not(.dark) [class*="bg-[#493"],
+html:not(.dark) [class*="bg-[#4E3"] {
+  background-color: #EEF3F8 !important;
+  color: #0F172A;
+}
+
+html:not(.dark) [class*="bg-slate-900"],
+html:not(.dark) [class*="bg-slate-950"],
+html:not(.dark) [class*="bg-zinc-900"],
+html:not(.dark) [class*="bg-zinc-950"],
+html:not(.dark) [class*="bg-neutral-900"],
+html:not(.dark) [class*="bg-neutral-950"],
+html:not(.dark) [class*="bg-gray-900"],
+html:not(.dark) [class*="bg-gray-950"] {
+  background-color: #FFFFFF !important;
+  color: #0F172A;
+}
+
+/* Subtle translucent white card/chip overlays become clean light slate tints */
+html:not(.dark) [class*="bg-white/["] {
+  background-color: rgba(15, 23, 42, 0.045) !important;
+}
+
+html:not(.dark) [class*="bg-black/5"],
+html:not(.dark) [class*="bg-black/6"],
+html:not(.dark) [class*="bg-black/7"],
+html:not(.dark) [class*="bg-black/8"] {
+  background-color: rgba(15, 23, 42, 0.42) !important;
+}
+
+/* Preserve Nexora brand logo badge crisp dark obsidian emblem contrast */
+html:not(.dark) .nx-brand-keep-dark,
+html:not(.dark) .nx-brand-keep-dark [class*="bg-[#0"] {
+  background-color: #06110E !important;
+  color: #FFFFFF !important;
+}
+
+/* Soft daylight shadows instead of heavy neon dark glows */
+html:not(.dark) [class*="shadow-[0_0_"] {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Ensure solid teal/sapphire/copper buttons always show crisp white child text */
+html:not(.dark) :is(
+  [class~="bg-[#10B981]"],
+  [class~="bg-[#34E89E]"],
+  [class~="bg-[#34D399]"],
+  [class~="bg-[#29D48E]"],
+  [class~="bg-[#4FF7B2]"],
+  [class~="bg-[#52F0B0]"],
+  [class~="bg-[#06B6D4]"],
+  [class~="bg-[#22D3EE]"],
+  [class~="bg-[#38BDF8]"],
+  [class~="bg-[#60A5FA]"],
+  [class~="bg-[#7DD3FC]"],
+  [class~="bg-[#FBBF24]"],
+  [class~="bg-[#FCD34D]"]
+) {
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) :is(
+  [class~="bg-[#10B981]"],
+  [class~="bg-[#34E89E]"],
+  [class~="bg-[#34D399]"],
+  [class~="bg-[#29D48E]"],
+  [class~="bg-[#06B6D4]"],
+  [class~="bg-[#22D3EE]"],
+  [class~="bg-[#38BDF8]"],
+  [class~="bg-[#FBBF24]"],
+  [class~="bg-[#FCD34D]"]
+) * {
+  color: #FFFFFF !important;
+}
+
+/* Hardcoded dark borders → clean steel light borders */
+html:not(.dark) [class*="border-white/["],
+html:not(.dark) [class*="divide-white/["],
+html:not(.dark) [class*="border-[#1E"],
+html:not(.dark) [class*="border-[#22"],
+html:not(.dark) [class*="border-[#24"],
+html:not(.dark) [class*="border-[#26"],
+html:not(.dark) [class*="border-[#2E"],
+html:not(.dark) [class*="border-[#34"],
+html:not(.dark) [class*="border-[#3A"],
+html:not(.dark) [class*="border-[#3E"],
+html:not(.dark) [class*="border-[#42"],
+html:not(.dark) [class*="border-[#46"],
+html:not(.dark) [class*="border-[#49"],
+html:not(.dark) [class*="border-[#4D"],
+html:not(.dark) [class*="border-[#52"],
+html:not(.dark) [class*="border-[#60"],
+html:not(.dark) [class*="border-[#7C"] {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Hardcoded dark neutral gradient cards → soft daylight gradients.
+ * Accent gradients (#059669, #06B6D4, #0D9488, #10B981, #22D3EE, #2563EB, #2DD4BF, #34E89E, #38BDF8, #FBBF24)
+ * are strictly untouched so gradient buttons & bars stay vivid. */
+html:not(.dark) [class*="from-[#040"],
+html:not(.dark) [class*="from-[#050"],
+html:not(.dark) [class*="from-[#081"],
+html:not(.dark) [class*="from-[#090"],
+html:not(.dark) [class*="from-[#0A0"],
+html:not(.dark) [class*="from-[#0B1"],
+html:not(.dark) [class*="from-[#0D0"],
+html:not(.dark) [class*="from-[#0D1"],
+html:not(.dark) [class*="from-[#0E1"],
+html:not(.dark) [class*="from-[#0F0"],
+html:not(.dark) [class*="from-[#100"],
+html:not(.dark) [class*="from-[#131"],
+html:not(.dark) [class*="from-[#140"],
+html:not(.dark) [class*="from-[#150"],
+html:not(.dark) [class*="from-[#161"],
+html:not(.dark) [class*="from-[#171"],
+html:not(.dark) [class*="from-[#191"],
+html:not(.dark) [class*="from-[#1B1"],
+html:not(.dark) [class*="from-[#1D1"],
+html:not(.dark) [class*="from-[#1E1"],
+html:not(.dark) [class*="from-[#1F1"],
+html:not(.dark) [class*="from-[#201"] {
+  --tw-gradient-from: #FFFFFF !important;
+}
+
+html:not(.dark) [class*="via-[#040"],
+html:not(.dark) [class*="via-[#050"],
+html:not(.dark) [class*="via-[#081"],
+html:not(.dark) [class*="via-[#0B1"],
+html:not(.dark) [class*="via-[#0D1"],
+html:not(.dark) [class*="via-[#0E1"],
+html:not(.dark) [class*="via-[#0F0"],
+html:not(.dark) [class*="via-[#100"],
+html:not(.dark) [class*="via-[#131"],
+html:not(.dark) [class*="via-[#140"],
+html:not(.dark) [class*="via-[#150"],
+html:not(.dark) [class*="via-[#161"],
+html:not(.dark) [class*="via-[#1B1"] {
+  --tw-gradient-via: #F0F6FC !important;
+}
+
+html:not(.dark) [class*="to-[#040"],
+html:not(.dark) [class*="to-[#050"],
+html:not(.dark) [class*="to-[#081"],
+html:not(.dark) [class*="to-[#090"],
+html:not(.dark) [class*="to-[#0A0"],
+html:not(.dark) [class*="to-[#0B1"],
+html:not(.dark) [class*="to-[#0D0"],
+html:not(.dark) [class*="to-[#0D1"],
+html:not(.dark) [class*="to-[#0E1"],
+html:not(.dark) [class*="to-[#0F0"],
+html:not(.dark) [class*="to-[#100"],
+html:not(.dark) [class*="to-[#131"],
+html:not(.dark) [class*="to-[#140"],
+html:not(.dark) [class*="to-[#150"],
+html:not(.dark) [class*="to-[#161"],
+html:not(.dark) [class*="to-[#171"],
+html:not(.dark) [class*="to-[#191"],
+html:not(.dark) [class*="to-[#1B1"],
+html:not(.dark) [class*="to-[#1D1"],
+html:not(.dark) [class*="to-[#1E1"],
+html:not(.dark) [class*="to-[#1F1"],
+html:not(.dark) [class*="to-[#201"] {
+  --tw-gradient-to: #EEF4F8 !important;
+}
+
+/* Crisp dark ink for hardcoded light text on light cards/headers/forms */
+html:not(.dark) .text-white:not(
+  [class*="bg-[#10B981]"],
+  [class*="bg-[#059669]"],
+  [class*="bg-[#008A59]"],
+  [class*="bg-[#06B6D4]"],
+  [class*="bg-[#22D3EE]"],
+  [class*="bg-[#38BDF8]"],
+  [class*="bg-[#2563EB]"],
+  [class*="bg-[#0284C7]"],
+  [class*="bg-[#D97706]"],
+  [class*="bg-[#F43F5E]"],
+  [class*="bg-[#FB7185]"],
+  [class*="bg-[#EF4444]"],
+  [class*="bg-emerald-"],
+  [class*="bg-cyan-"],
+  [class*="bg-blue-"],
+  [class*="bg-sky-"],
+  [class*="bg-rose-"],
+  [class*="bg-red-"],
+  [class*="bg-orange-"],
+  [class*="bg-[var(--nx-error)]"],
+  [class*="bg-gradient-"],
+  .nx-brand-keep-dark,
+  .nx-brand-keep-dark *
+),
+html:not(.dark) [class*="text-slate-100"],
+html:not(.dark) [class*="text-slate-200"],
+html:not(.dark) [class*="text-[#E6D"],
+html:not(.dark) [class*="text-[#EDE"],
+html:not(.dark) [class*="text-[#ECF"],
+html:not(.dark) [class*="text-[#D0D"],
+html:not(.dark) [class*="text-[#D1D"],
+html:not(.dark) [class*="text-[#D6E"],
+html:not(.dark) [class*="text-[#D8E"],
+html:not(.dark) [class*="text-[#DDE"],
+html:not(.dark) [class*="text-[#F5F"],
+html:not(.dark) [class*="text-[#F5E"],
+html:not(.dark) [class*="text-[#C9F"],
+html:not(.dark) [class*="text-[#CBD"],
+html:not(.dark) [class*="text-[#BCC"],
+html:not(.dark) [class*="text-[#B7C"],
+html:not(.dark) [class*="text-[#B8C"] {
+  color: #0F172A !important;
+}
+
+/* Keep white text inside solid dark/colored buttons, badges, or photo overlays */
+html:not(.dark) :is(
+  [class*="bg-[#059669]"],
+  [class*="bg-[#008A59]"],
+  [class*="bg-[#2563EB]"],
+  [class*="bg-[#0284C7]"],
+  [class*="bg-[#D97706]"],
+  [class*="bg-[#F43F5E]"],
+  [class*="bg-[#EF4444]"],
+  [class*="bg-emerald-6"],
+  [class*="bg-emerald-7"],
+  [class*="bg-cyan-6"],
+  [class*="bg-cyan-7"],
+  [class*="bg-blue-6"],
+  [class*="bg-blue-7"],
+  [class*="bg-sky-6"],
+  [class*="bg-sky-7"],
+  [class*="bg-rose-5"],
+  [class*="bg-rose-6"],
+  [class*="bg-red-5"],
+  [class*="bg-red-6"],
+  [class*="bg-[var(--nx-error)]"],
+  .nx-brand-keep-dark
+) .text-white {
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) [class*="text-slate-300"],
+html:not(.dark) [class*="text-slate-400"],
+html:not(.dark) [class*="text-[#CFC3A8]"],
+html:not(.dark) [class*="text-[#B8AA8D]"],
+html:not(.dark) [class*="text-[#A89B7E]"],
+html:not(.dark) [class*="text-[#A6"],
+html:not(.dark) [class*="text-[#A5"],
+html:not(.dark) [class*="text-[#A3"],
+html:not(.dark) [class*="text-[#A2"],
+html:not(.dark) [class*="text-[#9F"],
+html:not(.dark) [class*="text-[#9E"],
+html:not(.dark) [class*="text-[#9C"],
+html:not(.dark) [class*="text-[#9B"],
+html:not(.dark) [class*="text-[#98"],
+html:not(.dark) [class*="text-[#93"],
+html:not(.dark) [class*="text-[#8F"],
+html:not(.dark) [class*="text-[#8D"],
+html:not(.dark) [class*="text-[#7F"],
+html:not(.dark) [class*="text-[#7E"],
+html:not(.dark) [class*="text-[#7D"] {
+  color: #475569 !important;
+}
+
+html:not(.dark) [class*="text-slate-500"],
+html:not(.dark) [class*="text-[#6D"] {
+  color: #64748B !important;
+}
+
+/* Deepen accents on light surfaces into distinct Royal Teal / Cobalt Sapphire / Copper Amber */
+html:not(.dark) [class*="text-[#10B981]"],
+html:not(.dark) [class*="text-[#34E89E]"],
+html:not(.dark) [class*="text-[#4FF7B2]"],
+html:not(.dark) [class*="text-[#3BF0A6]"],
+html:not(.dark) [class*="text-[#5CF2B5]"],
+html:not(.dark) [class*="text-[#67FFD0]"],
+html:not(.dark) [class*="text-[#6EE7B7]"],
+html:not(.dark) [class*="text-[#8ECDB3]"],
+html:not(.dark) [class*="text-[#A7F3D0]"] {
+  color: #0F766E !important;
+}
+
+html:not(.dark) [class*="text-[#06B6D4]"],
+html:not(.dark) [class*="text-[#22D3EE]"],
+html:not(.dark) [class*="text-[#38BDF8]"],
+html:not(.dark) [class*="text-[#67E8F9]"],
+html:not(.dark) [class*="text-[#7DD3FC]"],
+html:not(.dark) [class*="text-[#9DD3E8]"],
+html:not(.dark) [class*="text-[#9DD3F2]"],
+html:not(.dark) [class*="text-[#BAE6FD]"],
+html:not(.dark) [class*="text-[#E0F2FE]"] {
+  color: #1D4ED8 !important;
+}
+
+html:not(.dark) [class*="text-[#FBBF24]"],
+html:not(.dark) [class*="text-[#F59E0B]"],
+html:not(.dark) [class*="text-[#FDE68A]"],
+html:not(.dark) [class*="text-[#FEF3C7]"],
+html:not(.dark) [class*="text-[#FDBA74]"] {
+  color: #B45309 !important;
+}
+
+html:not(.dark) [class*="text-[#FF5C5F]"],
+html:not(.dark) [class*="text-[#FF8C8E]"],
+html:not(.dark) [class*="text-[#F87171]"] {
+  color: #BE123C !important;
+}
+
+/* Make form inputs crisp in Light Mode */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+  color: #0F172A;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Soft light-mode shadow polish on elevated cards */
+html:not(.dark) .nx-home-balance-card,
+html:not(.dark) .nx-home-helper-card {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Clean scrollbar-less horizontal scrolling for mobile tab strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

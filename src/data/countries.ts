@@ -33,6 +33,18 @@ export const GENDER_OPTIONS = [
   'Prefer not to say',
 ] as const;
 
+export const RELIGION_OPTIONS = [
+  'Islam',
+  'Christianity',
+  'Hinduism',
+  'Buddhism',
+  'Sikhism',
+  'Judaism',
+  'Other',
+  'No religion',
+  'Prefer not to say',
+] as const;
+
 // Helper to convert ISO 3166-1 alpha-2 code into a Unicode regional indicator flag emoji
 function codeToFlag(code: string): string {
   const upper = code.toUpperCase();

@@ -5,35 +5,38 @@ import {
   CURRENCIES,
   GENDER_OPTIONS,
   PROFESSION_OPTIONS,
+  RELIGION_OPTIONS,
   getCountryByCode,
   getCurrencyByCode,
 } from '../data/countries';
+import { useLanguage } from '../i18n';
 import { apiRequest } from '../lib/api';
+import { updateFirestoreUserProfile } from '../lib/firestore';
 import { UserProfile } from '../types';
 import { SearchableSelect } from './SearchableSelect';
 
 interface ProfilePanelProps {
   open: boolean;
   user: UserProfile;
+  isFirebaseUser?: boolean;
   onClose: () => void;
   onUserUpdated: (user: UserProfile) => void;
 }
 
-/**
- * Dedicated Profile Panel — User Personal Information ONLY:
- * Profile picture, Full name, Email address, Gender, Profession, Country, Preferred currency.
- * Zero extra sections, stats, notifications, help links, or menus.
- */
 export const ProfilePanel: React.FC<ProfilePanelProps> = ({
   open,
   user,
+  isFirebaseUser = false,
   onClose,
   onUserUpdated,
 }) => {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState(user.fullName);
   const [gender, setGender] = useState(user.gender || '');
   const [profession, setProfession] = useState(user.profession || '');
+  const [age, setAge] = useState(typeof user.age === 'number' ? String(user.age) : '');
+  const [religion, setReligion] = useState(user.religion || '');
   const [countryCode, setCountryCode] = useState(user.countryCode);
   const [currencyCode, setCurrencyCode] = useState(user.currencyCode);
   const [saving, setSaving] = useState(false);
@@ -48,6 +51,8 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
       setFullName(user.fullName);
       setGender(user.gender || '');
       setProfession(user.profession || '');
+      setAge(typeof user.age === 'number' ? String(user.age) : '');
+      setReligion(user.religion || '');
       setCountryCode(user.countryCode);
       setCurrencyCode(user.currencyCode);
       setError('');
@@ -110,21 +115,53 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
     setError('');
     setSavedNotice('');
     try {
-      const res = await apiRequest<{ user: UserProfile }>('/api/profile', {
-        method: 'PATCH',
-        body: JSON.stringify({
+      const parsedAge = age.trim() === '' ? null : Number(age);
+      if (parsedAge !== null && (!Number.isFinite(parsedAge) || parsedAge < 1 || parsedAge > 120)) {
+        throw new Error('Please enter a valid age between 1 and 120.');
+      }
+      const cleanAge = parsedAge === null ? null : Math.floor(parsedAge);
+      const cleanReligion = religion.trim().slice(0, 60);
+
+      if (isFirebaseUser) {
+        await updateFirestoreUserProfile(user.id, {
           fullName,
           gender,
           profession,
+          age: cleanAge,
+          religion: cleanReligion,
           countryCode,
           currencyCode,
-        }),
-      });
-      onUserUpdated(res.user);
+        });
+        onUserUpdated({
+          ...user,
+          fullName,
+          gender,
+          profession,
+          age: cleanAge,
+          religion: cleanReligion,
+          countryCode,
+          currencyCode,
+          updatedAt: new Date().toISOString(),
+        });
+      } else {
+        const res = await apiRequest<{ user: UserProfile }>('/api/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            fullName,
+            gender,
+            profession,
+            age: cleanAge,
+            religion: cleanReligion,
+            countryCode,
+            currencyCode,
+          }),
+        });
+        onUserUpdated(res.user);
+      }
       setEditing(false);
-      setSavedNotice('Personal information updated.');
+      setSavedNotice(t('profile.updatedNotice'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save personal information.');
+      setError(err instanceof Error ? err.message : t('profile.saveError'));
     } finally {
       setSaving(false);
     }
@@ -134,7 +171,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('Please select a PNG, JPEG, or WebP image.');
+      setError(t('profile.invalidImage'));
       return;
     }
     setUploading(true);
@@ -143,17 +180,17 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Unable to read image file.'));
+        reader.onerror = () => reject(new Error(t('errors.loadFailed')));
         reader.onload = () => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onerror = () => reject(new Error(t('profile.invalidImage')));
           img.onload = () => {
             const size = 256;
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
-            if (!ctx) return reject(new Error('Canvas unavailable.'));
+            if (!ctx) return reject(new Error(t('errors.generic')));
             const scale = Math.max(size / img.width, size / img.height);
             const w = img.width * scale;
             const h = img.height * scale;
@@ -169,9 +206,9 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         body: JSON.stringify({ dataUrl }),
       });
       onUserUpdated(res.user);
-      setSavedNotice('Profile picture updated.');
+      setSavedNotice(t('profile.photoUpdated'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to upload profile picture.');
+      setError(err instanceof Error ? err.message : t('errors.saveFailed'));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -188,9 +225,9 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         body: JSON.stringify({ dataUrl: null }),
       });
       onUserUpdated(res.user);
-      setSavedNotice('Profile picture removed.');
+      setSavedNotice(t('profile.photoRemoved'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to remove profile picture.');
+      setError(err instanceof Error ? err.message : t('errors.saveFailed'));
     } finally {
       setUploading(false);
     }
@@ -209,15 +246,14 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         aria-labelledby="nexora-profile-title"
         className="relative my-auto w-full max-w-md overflow-hidden rounded-xl border border-[var(--nx-border)] bg-[var(--nx-card)] shadow-2xl"
       >
-        {/* Top Bar with clearly visible, easy-to-tap Close (X) */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--nx-border)] px-5 py-4">
           <h2 id="nexora-profile-title" className="text-base font-bold text-[var(--nx-text)]">
-            Profile
+            {t('profile.title')}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close profile and return to previous page"
+            aria-label={t('common.close')}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] text-[var(--nx-text)] transition-colors hover:border-[var(--nx-emerald)] hover:text-[var(--nx-emerald)] shrink-0"
           >
             <X className="h-5 w-5" />
@@ -225,7 +261,6 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         </div>
 
         <div className="max-h-[78vh] overflow-y-auto p-5 sm:p-6">
-          {/* Profile picture */}
           <div className="flex flex-col items-center text-center">
             {user.avatarDataUrl ? (
               <img
@@ -254,7 +289,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] px-3.5 text-xs font-medium text-[var(--nx-text)] transition-colors hover:border-[var(--nx-emerald)] disabled:opacity-60"
               >
                 <Upload className="h-3.5 w-3.5" />
-                {uploading ? 'Uploading…' : 'Change photo'}
+                {uploading ? t('profile.uploading') : t('profile.changePhoto')}
               </button>
               {user.avatarDataUrl && (
                 <button
@@ -264,7 +299,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--nx-border)] px-3.5 text-xs font-medium text-[var(--nx-error)] transition-colors hover:bg-[var(--nx-error-soft)] disabled:opacity-60"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Remove
+                  {t('profile.removePhoto')}
                 </button>
               )}
             </div>
@@ -281,20 +316,31 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
             </div>
           )}
 
-          {/* Read-only view of the exact 7 personal fields */}
           {!editing ? (
-            <div className="mt-6">
+            <div className="mt-6 space-y-4">
               <dl className="divide-y divide-[var(--nx-border-subtle)] rounded-xl border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)]">
-                <InfoRow label="Full name" value={user.fullName} />
-                <InfoRow label="Email address" value={user.email} />
-                <InfoRow label="Gender" value={user.gender || 'Not specified'} />
-                <InfoRow label="Profession" value={user.profession || 'Not specified'} />
-                <InfoRow label="Country" value={`${countryInfo.flag} ${countryInfo.name}`} />
+                <InfoRow label={t('profile.fullName')} value={user.fullName} />
+                <InfoRow label={t('profile.emailAddress')} value={user.email} ltr />
+                <InfoRow label={t('profile.gender')} value={user.gender || t('profile.notSpecified')} />
                 <InfoRow
-                  label="Preferred currency"
+                  label="Age"
+                  value={typeof user.age === 'number' ? String(user.age) : t('profile.notSpecified')}
+                />
+                <InfoRow
+                  label="Religion"
+                  value={user.religion || t('profile.notSpecified')}
+                />
+                <InfoRow label={t('profile.profession')} value={user.profession || t('profile.notSpecified')} />
+                <InfoRow label={t('profile.country')} value={`${countryInfo.flag} ${countryInfo.name}`} />
+                <InfoRow
+                  label={t('profile.preferredCurrency')}
                   value={`${currencyInfo.code} (${currencyInfo.symbol}) · ${currencyInfo.name}`}
                 />
               </dl>
+
+              <p className="text-center text-[11px] text-[var(--nx-text-muted)]">
+                {t('profile.separateNote')}
+              </p>
 
               <button
                 type="button"
@@ -303,17 +349,17 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                   setError('');
                   setSavedNotice('');
                 }}
-                className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] text-sm font-medium text-[var(--nx-text)] transition-colors hover:border-[var(--nx-emerald)]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] text-sm font-medium text-[var(--nx-text)] transition-colors hover:border-[var(--nx-emerald)]"
               >
                 <Pencil className="h-4 w-4" />
-                Edit personal information
+                {t('profile.editButton')}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSave} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="prof-name" className="mb-1.5 block text-xs font-medium text-[var(--nx-text-secondary)]">
-                  Full name
+                  {t('profile.fullName')}
                 </label>
                 <input
                   id="prof-name"
@@ -326,8 +372,13 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
               </div>
 
               <div>
-                <p className="mb-1.5 text-xs font-medium text-[var(--nx-text-secondary)]">Email address</p>
-                <p className="min-h-[42px] flex items-center rounded-lg border border-[var(--nx-border-subtle)] bg-[var(--nx-bg)] px-3 text-sm text-[var(--nx-text-muted)] break-all">
+                <p className="mb-1.5 text-xs font-medium text-[var(--nx-text-secondary)]">
+                  {t('profile.emailAddress')}
+                </p>
+                <p
+                  dir="ltr"
+                  className="min-h-[42px] flex items-center rounded-lg border border-[var(--nx-border-subtle)] bg-[var(--nx-bg)] px-3 text-sm text-[var(--nx-text-muted)] break-all"
+                >
                   {user.email}
                 </p>
               </div>
@@ -335,7 +386,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="prof-gender" className="mb-1.5 block text-xs font-medium text-[var(--nx-text-secondary)]">
-                    Gender
+                    {t('profile.gender')}
                   </label>
                   <select
                     id="prof-gender"
@@ -343,7 +394,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                     onChange={(e) => setGender(e.target.value)}
                     className="min-h-[42px] w-full rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] px-3 text-sm text-[var(--nx-text)] focus:border-[var(--nx-emerald)] focus:outline-none focus:ring-1 focus:ring-[var(--nx-emerald)]"
                   >
-                    <option value="">Not specified</option>
+                    <option value="">{t('profile.notSpecified')}</option>
                     {GENDER_OPTIONS.map((g) => (
                       <option key={g} value={g}>{g}</option>
                     ))}
@@ -352,33 +403,70 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
 
                 <SearchableSelect
                   id="prof-profession"
-                  label="Profession"
+                  label={t('profile.profession')}
                   value={profession}
                   onChange={setProfession}
                   options={professionOptions}
-                  searchPlaceholder="Search profession…"
+                  searchPlaceholder={t('common.search')}
                 />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="prof-age" className="mb-1.5 block text-xs font-medium text-[var(--nx-text-secondary)]">
+                    Age
+                  </label>
+                  <input
+                    id="prof-age"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={120}
+                    step={1}
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    placeholder="e.g. 22"
+                    className="min-h-[42px] w-full rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] px-3 text-sm text-[var(--nx-text)] placeholder:text-[var(--nx-text-muted)] focus:border-[var(--nx-emerald)] focus:outline-none focus:ring-1 focus:ring-[var(--nx-emerald)]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="prof-religion" className="mb-1.5 block text-xs font-medium text-[var(--nx-text-secondary)]">
+                    Religion
+                  </label>
+                  <select
+                    id="prof-religion"
+                    value={religion}
+                    onChange={(e) => setReligion(e.target.value)}
+                    className="min-h-[42px] w-full rounded-lg border border-[var(--nx-border)] bg-[var(--nx-bg-secondary)] px-3 text-sm text-[var(--nx-text)] focus:border-[var(--nx-emerald)] focus:outline-none focus:ring-1 focus:ring-[var(--nx-emerald)]"
+                  >
+                    <option value="">{t('profile.notSpecified')}</option>
+                    {RELIGION_OPTIONS.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <SearchableSelect
                 id="prof-country"
-                label="Country"
+                label={t('profile.country')}
                 value={countryCode}
                 onChange={(code) => {
                   setCountryCode(code);
                   setCurrencyCode(getCountryByCode(code).currencyCode);
                 }}
                 options={countryOptions}
-                searchPlaceholder="Search country…"
+                searchPlaceholder={t('common.search')}
               />
 
               <SearchableSelect
                 id="prof-currency"
-                label="Preferred currency"
+                label={t('profile.preferredCurrency')}
                 value={currencyCode}
                 onChange={setCurrencyCode}
                 options={currencyOptions}
-                searchPlaceholder="Search ISO code…"
+                searchPlaceholder={t('common.search')}
               />
 
               <div className="flex gap-2.5 pt-2">
@@ -389,13 +477,15 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                     setFullName(user.fullName);
                     setGender(user.gender || '');
                     setProfession(user.profession || '');
+                    setAge(typeof user.age === 'number' ? String(user.age) : '');
+                    setReligion(user.religion || '');
                     setCountryCode(user.countryCode);
                     setCurrencyCode(user.currencyCode);
                     setError('');
                   }}
                   className="min-h-[44px] flex-1 rounded-lg border border-[var(--nx-border)] text-sm font-medium text-[var(--nx-text)] hover:bg-[var(--nx-bg-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -403,7 +493,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--nx-emerald)] text-sm font-semibold text-[#080C0A] hover:bg-[var(--nx-emerald-hover)] disabled:opacity-60"
                 >
                   <Check className="h-4 w-4" />
-                  {saving ? 'Saving…' : 'Save'}
+                  {saving ? t('common.saving') : t('common.save')}
                 </button>
               </div>
             </form>
@@ -414,9 +504,14 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
   );
 };
 
-const InfoRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+const InfoRow: React.FC<{ label: string; value: string; ltr?: boolean }> = ({ label, value, ltr }) => (
   <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
     <dt className="text-xs font-medium text-[var(--nx-text-secondary)] shrink-0">{label}</dt>
-    <dd className="text-sm font-medium text-[var(--nx-text)] break-words sm:text-right">{value}</dd>
+    <dd
+      dir={ltr ? 'ltr' : undefined}
+      className="text-sm font-medium text-[var(--nx-text)] break-words sm:text-end"
+    >
+      {value}
+    </dd>
   </div>
 );
