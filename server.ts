@@ -2700,6 +2700,16 @@ async function startServer() {
       .send(buildSitemapXml(origin));
   });
 
+  app.get('/googleca8e8f05b45f70a5.html', (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache, must-revalidate',
+      })
+      .send('google-site-verification: googleca8e8f05b45f70a5.html');
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
