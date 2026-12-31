@@ -367,6 +367,18 @@ function AppShell({
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const openMarketNews = useCallback(() => {
+    setProfileOpen(false);
+    setToolsDrawerOpen(false);
+    setInvestInitialView('market');
+    setActivePage('investment');
+    const nextPath = pathnameForPage('investment');
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const openAssistant = useCallback(() => {
     setProfileOpen(false);
     setToolsDrawerOpen(false);
@@ -687,6 +699,7 @@ function AppShell({
                   savedInvestments={savedInvestments}
                   onNavigate={navigateTo}
                   onOpenDealsSearch={openDealsSearch}
+                  onOpenMarketNews={openMarketNews}
                   onOpenAssistant={openAssistant}
                   onOpenProfile={openProfile}
                   onOpenAuth={openAuth}

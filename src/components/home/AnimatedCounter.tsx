@@ -72,8 +72,12 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   }, [safeTarget, durationMs]);
 
   return (
-    <span className={`tabular-nums bidi-isolate ${className}`} dir="ltr">
-      {symbol} {formatNumber(displayValue, decimals, locale)}
+    <span
+      className={`inline-flex flex-nowrap items-baseline gap-1 whitespace-nowrap tabular-nums bidi-isolate ${className}`}
+      dir="ltr"
+    >
+      <span>{symbol}</span>
+      <span>{formatNumber(displayValue, decimals, locale)}</span>
     </span>
   );
 };

@@ -124,14 +124,7 @@ const QuickMessageList = React.memo<QuickMessageListProps>(
         onScroll={onScroll}
         className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3"
       >
-        {messages.length === 0 ? (
-          <div className="py-6 text-center text-xs text-[#A6BAB0]">
-            <p className="font-semibold text-[#F5FBF8]">{t('ai.quickEmptyTitle')}</p>
-            <p className="mt-1 leading-relaxed">
-              {t('ai.quickEmptyExample')}
-            </p>
-          </div>
-        ) : (
+        {messages.length > 0 &&
           messages.map((msg) => (
             <div
               key={msg.id}
@@ -157,7 +150,7 @@ const QuickMessageList = React.memo<QuickMessageListProps>(
               </div>
             </div>
           ))
-        )}
+        }
 
         {sending && (
           <div

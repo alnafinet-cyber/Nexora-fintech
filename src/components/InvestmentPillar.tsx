@@ -602,7 +602,12 @@ export const InvestmentPillar: React.FC<InvestmentPillarProps> = ({
         />
       )}
 
-      {view === 'market' && <MarketSnapshotView onAddToWatchlist={handleAddWatchlist} />}
+      {view === 'market' && (
+        <MarketSnapshotView
+          countryCode={profileCountryCode}
+          onAddToWatchlist={handleAddWatchlist}
+        />
+      )}
 
       {view === 'planner' && (
         <div className="space-y-4">

@@ -48,6 +48,7 @@ import {
   searchLiveCountryRetailers,
 } from './server/services/liveRetailerService.ts';
 import { fetchLiveDiscountAndPriceNews } from './server/services/liveDiscountNewsService.ts';
+import { fetchLiveMarketNews } from './server/services/liveMarketNewsService.ts';
 import { getCountryShoppingConfig } from './src/data/countryRetailers.ts';
 import { AgentServiceError, runNexoraAgent } from './server/agent.ts';
 import {
@@ -1379,6 +1380,70 @@ app.post('/api/deals/search', rateLimitSearch, async (req: Request, res: Respons
 const smartSearchCache = new TTLCache<Record<string, unknown>>(120);
 const liveIntelCache = new TTLCache<Record<string, unknown>>(40);
 const liveDiscountNewsCache = new TTLCache<Record<string, unknown>>(30);
+const liveMarketNewsCache = new TTLCache<Record<string, unknown>>(40);
+
+app.get('/api/market/news', rateLimitSearch, async (req: Request, res: Response) => {
+  const rawScope = typeof req.query.scope === 'string' ? req.query.scope.trim().toLowerCase() : 'global';
+  const scope = rawScope === 'country' ? 'country' : rawScope === 'prices' ? 'prices' : 'global';
+  const rawCountry = typeof req.query.country === 'string' ? req.query.country.trim().toUpperCase() : 'US';
+  const safeCountry = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : 'US';
+  const rawCategory = typeof req.query.category === 'string' ? req.query.category.trim() : 'All';
+  const rawPriceTag = typeof req.query.priceTag === 'string' ? req.query.priceTag.trim() : 'All';
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100).toLowerCase() : '';
+  const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+
+  const cacheKey = `market-news:${scope}:${scope === 'global' ? 'GLOBAL' : safeCountry}`;
+  let payload = !refresh ? liveMarketNewsCache.get(cacheKey) : null;
+  const fromCache = Boolean(payload);
+
+  if (!payload) {
+    try {
+      const result = await fetchLiveMarketNews({ scope, countryCode: safeCountry });
+      payload = result as unknown as Record<string, unknown>;
+      if (result.items.length > 0) {
+        liveMarketNewsCache.set(cacheKey, payload, 1000 * 60 * 10);
+      }
+    } catch {
+      return res.status(502).json({
+        items: [],
+        scope,
+        countryCode: scope === 'global' ? 'GLOBAL' : safeCountry,
+        countryName: scope === 'global' ? 'Global' : getCountryShoppingConfig(safeCountry).countryName,
+        fetchedAt: new Date().toISOString(),
+        sourceMode: 'live',
+        error: 'Unable to reach live market news right now.',
+      });
+    }
+  }
+
+  const allItems = Array.isArray(payload.items)
+    ? (payload.items as Array<{
+        category?: string;
+        priceTag?: string;
+        title?: string;
+        summary?: string;
+        source?: string;
+      }>)
+    : [];
+
+  const filtered = allItems.filter((item) => {
+    const matchCat = !rawCategory || rawCategory === 'All' || item.category === rawCategory;
+    if (!matchCat) return false;
+    const matchPriceTag =
+      !rawPriceTag || rawPriceTag === 'All' || item.priceTag === rawPriceTag;
+    if (!matchPriceTag) return false;
+    if (!rawQuery) return true;
+    return `${item.title || ''} ${item.summary || ''} ${item.source || ''} ${item.category || ''} ${item.priceTag || ''}`
+      .toLowerCase()
+      .includes(rawQuery);
+  });
+
+  return res.json({
+    ...payload,
+    items: filtered,
+    fromCache,
+  });
+});
 
 app.post('/api/discount-news/live', rateLimitSearch, async (req: Request, res: Response) => {
   const { countryCode, refresh } = req.body ?? {};

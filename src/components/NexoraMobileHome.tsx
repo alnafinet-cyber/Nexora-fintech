@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -9,17 +9,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  ExternalLink,
   Eye,
   EyeOff,
   Menu,
-  Newspaper,
-  RefreshCw,
   ShoppingBag,
   ShoppingBasket,
   Sparkles,
   Store,
-  TrendingDown,
   User,
   Wallet,
   X,
@@ -35,23 +31,10 @@ import knowledgeBudgetCoinsImg from '../assets/images/knowledge_budget_coins_179
 import { getCurrencyByCode } from '../data/countries';
 import { getCountryShoppingConfig } from '../data/countryRetailers';
 import { KNOWLEDGE_ARTICLES, type KnowledgeArticle } from '../data/knowledgeArticles';
-import {
-  CATEGORY_META,
-  fetchLiveDiscountNews,
-  formatNewsPublishedDate,
-  getSourceDomainLabel,
-  inferNewsHasDiscount,
-  isPriceOrDiscountNewsItem,
-  listDiscountNews,
-  matchesCountryFilter,
-  mergeDiscountNewsStreams,
-  sanitizeNewsSourceUrl,
-} from '../services/discountNewsService';
 import type {
   AppPage,
   CalculatorRecord,
   DiscountNewsCategory,
-  DiscountNewsItem,
   SavedInvestment,
   SavedProduct,
   SettingsTab,
@@ -61,6 +44,7 @@ import { ArticleReaderModal } from './LearnView';
 import { NexoraBrandBanner, NexoraWordmark } from './NexoraBrand';
 import { AnimatedCounter } from './home/AnimatedCounter';
 import { DailyMoneyUtility } from './home/HomeLiveTools';
+import { HomeMarketNewsSection } from './home/HomeMarketNewsSection';
 import { getHeroTimeOfDay, NexoraHeroVault } from './home/NexoraHeroVault';
 import { NexoraHomeAtmosphere } from './home/NexoraHomeAtmosphere';
 import { SpotlightCard } from './home/SpotlightCard';
@@ -81,6 +65,7 @@ interface NexoraMobileHomeProps {
   savedInvestments: SavedInvestment[];
   onNavigate: (page: AppPage) => void;
   onOpenDealsSearch: (query: string) => void;
+  onOpenMarketNews?: () => void;
   onOpenAssistant: () => void;
   onOpenProfile: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
@@ -113,17 +98,6 @@ function formatClockLabel(date: Date, locale: string): string {
   } catch {
     return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
-}
-
-function formatRelativeChecked(iso: string | null): string {
-  if (!iso) return '';
-  const ts = new Date(iso).getTime();
-  if (!Number.isFinite(ts)) return '';
-  const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  return `${hrs}h ago`;
 }
 
 function readLivePlannerTotals(currencyCode: string): {
@@ -173,6 +147,7 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
   savedInvestments,
   onNavigate,
   onOpenDealsSearch: _onOpenDealsSearch,
+  onOpenMarketNews,
   onOpenAssistant,
   onOpenProfile,
   onOpenAuth,
@@ -188,18 +163,12 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
   const [articleIdx, setArticleIdx] = useState(0);
   const [nowTick, setNowTick] = useState(() => new Date());
 
-  // Live Deals state (real backend feed for user's country — never invents fake deals)
+  // User region/currency config for greeting & live country news
   const countryCode = (user?.countryCode || 'US').toUpperCase();
   const currencyCode = (user?.currencyCode || 'USD').toUpperCase();
   const countryConfig = useMemo(() => getCountryShoppingConfig(countryCode), [countryCode]);
   const currency = getCurrencyByCode(currencyCode);
   const symbol = currency.symbol || '$';
-
-  const [newsItems, setNewsItems] = useState<DiscountNewsItem[]>([]);
-  const [newsCheckedAt, setNewsCheckedAt] = useState<string | null>(null);
-  const [newsLoading, setNewsLoading] = useState(false);
-  const [newsSlideIdx, setNewsSlideIdx] = useState(0);
-  const [newsPaused, setNewsPaused] = useState(false);
 
   // Scroll-linked physical depth for the machined Hero Vault centerpiece
   const { scrollYProgress } = useScroll();
@@ -219,83 +188,6 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
       window.removeEventListener('focus', syncClock);
     };
   }, []);
-
-  const fsNewsRef = useRef<DiscountNewsItem[]>([]);
-  const liveNewsRef = useRef<DiscountNewsItem[]>([]);
-
-  const applyMergedHomeNews = useCallback(
-    (fetchedAtIso?: string) => {
-      const merged = mergeDiscountNewsStreams(fsNewsRef.current, liveNewsRef.current).filter(
-        isPriceOrDiscountNewsItem
-      );
-      const prioritized = [...merged].sort((a, b) => {
-        const aMatch = matchesCountryFilter(a.country, countryCode) ? 1 : 0;
-        const bMatch = matchesCountryFilter(b.country, countryCode) ? 1 : 0;
-        if (aMatch !== bMatch) return bMatch - aMatch;
-        return Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-      });
-      setNewsItems(prioritized.slice(0, 6));
-      if (fetchedAtIso) {
-        setNewsCheckedAt(fetchedAtIso);
-      }
-      setNewsSlideIdx(0);
-    },
-    [countryCode]
-  );
-
-  // Load Firestore discount_news and live web news independently so updates appear instantly
-  const loadDiscountNews = useCallback(
-    async (refresh = false, signal?: AbortSignal) => {
-      setNewsLoading(true);
-      let pending = 2;
-      const done = () => {
-        pending -= 1;
-        if (pending <= 0 && !signal?.aborted) {
-          setNewsLoading(false);
-        }
-      };
-
-      const fsTask = listDiscountNews({ pageSize: 12 })
-        .then((page) => {
-          if (signal?.aborted) return;
-          fsNewsRef.current = page.items;
-          applyMergedHomeNews(new Date().toISOString());
-        })
-        .catch(() => {
-          // Keep live news cleanly if Firestore is temporarily unavailable
-        })
-        .finally(done);
-
-      const liveTask = fetchLiveDiscountNews({ countryCode, refresh, signal })
-        .then((res) => {
-          if (signal?.aborted) return;
-          liveNewsRef.current = res.items;
-          applyMergedHomeNews(res.fetchedAt || new Date().toISOString());
-        })
-        .catch(() => {
-          // Keep saved Firestore news cleanly if live web fails
-        })
-        .finally(done);
-
-      await Promise.allSettled([fsTask, liveTask]);
-    },
-    [countryCode, applyMergedHomeNews]
-  );
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    void loadDiscountNews(false, ctrl.signal);
-    return () => ctrl.abort();
-  }, [loadDiscountNews]);
-
-  // Smooth auto-rotate for news spotlight carousel (pauses on hover/focus)
-  useEffect(() => {
-    if (newsItems.length <= 1 || newsPaused) return;
-    const id = window.setInterval(() => {
-      setNewsSlideIdx((prev) => (prev + 1) % newsItems.length);
-    }, 5200);
-    return () => window.clearInterval(id);
-  }, [newsItems.length, newsPaused]);
 
   const heroTimeOfDay = getHeroTimeOfDay(nowTick);
   const greetingPrefix = `${t(getGreetingKey(nowTick))},`;
@@ -450,16 +342,6 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
     savedProducts.filter((p) => p.priceAlertEnabled).length +
     savedInvestments.filter((i) => i.priceAlertEnabled).length;
 
-  const activeNews = newsItems[newsSlideIdx] || null;
-  const activeNewsHasDiscount = activeNews
-    ? inferNewsHasDiscount(
-        activeNews.hasDiscount,
-        activeNews.title,
-        activeNews.summary,
-        activeNews.impactTag
-      )
-    : false;
-  const activeNewsSafeUrl = activeNews ? sanitizeNewsSourceUrl(activeNews.sourceUrl) : null;
   const featuredArticle = KNOWLEDGE_ARTICLES[articleIdx % KNOWLEDGE_ARTICLES.length];
 
   const handleProfileClick = () => {
@@ -688,11 +570,12 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
 
                   {/* Animated counter + self-drawing glowing sparkline */}
                   <div className="mt-2.5 flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[34px] font-bold leading-none tracking-[-0.03em] text-white sm:text-[42px]">
+                    <div className="min-w-0 flex-1">
+                      <p className="whitespace-nowrap text-[clamp(1.32rem,6.1vw,2.15rem)] font-extrabold leading-none tracking-[-0.03em] text-white sm:text-[38px]">
                         {balanceHidden ? (
-                          <span className="tabular-nums bidi-isolate" dir="ltr">
-                            {symbol} ••••
+                          <span className="inline-flex flex-nowrap items-baseline gap-1 whitespace-nowrap tabular-nums bidi-isolate" dir="ltr">
+                            <span>{symbol}</span>
+                            <span>••••</span>
                           </span>
                         ) : (
                           <AnimatedCounter
@@ -703,7 +586,7 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
                           />
                         )}
                       </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[#B7C7C0] sm:text-[12.5px]">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-snug text-[#B7C7C0] sm:text-[12.5px]">
                         <span>{metrics.sourceLabel}</span>
                         {!metrics.hasData && (
                           <button
@@ -720,7 +603,7 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
                     {/* Self-drawing animated sparkline */}
                     <svg
                       viewBox={`0 0 ${sparkline.width} ${sparkline.height}`}
-                      className="h-[54px] w-[124px] shrink-0 overflow-visible sm:h-[62px] sm:w-[164px]"
+                      className="h-[46px] w-[88px] shrink-0 overflow-visible sm:h-[62px] sm:w-[152px]"
                       aria-hidden="true"
                     >
                       <defs>
@@ -837,14 +720,14 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
                 </div>
 
                 {/* 3-Column Income (Emerald) / Expenses (Coral) / Savings (Champagne Gold) footer strip */}
-                <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#060B15]/70 px-2 py-3 sm:px-4">
-                  <div className="flex items-center justify-center gap-2 px-1">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#34E89E] text-[#051B12]">
+                <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#060B15]/70 px-1.5 py-3 sm:px-4">
+                  <div className="flex flex-col items-center justify-center gap-1 px-1 text-center sm:flex-row sm:gap-2 sm:text-start">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#34E89E] text-[#051B12] sm:h-7 sm:w-7">
                       <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.8} />
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-[11px] leading-tight text-[#A5B8C8]">{t('ui.calc.incomeLabel')}</p>
-                      <p className="truncate text-[13.5px] font-bold text-white sm:text-[14.5px]">
+                    <div className="min-w-0 max-w-full">
+                      <p className="truncate text-[10.5px] leading-tight text-[#A5B8C8] sm:text-[11px]">{t('ui.calc.incomeLabel')}</p>
+                      <p className="truncate whitespace-nowrap text-[11.5px] font-bold text-white sm:text-[14px]">
                         {balanceHidden ? (
                           <span className="tabular-nums">{symbol} ••</span>
                         ) : (
@@ -854,13 +737,13 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 px-1">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FB7185] text-white">
+                  <div className="flex flex-col items-center justify-center gap-1 px-1 text-center sm:flex-row sm:gap-2 sm:text-start">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FB7185] text-white sm:h-7 sm:w-7">
                       <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.8} />
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-[11px] leading-tight text-[#A5B8C8]">{t('ui.calc.expensesLabel')}</p>
-                      <p className="truncate text-[13.5px] font-bold text-white sm:text-[14.5px]">
+                    <div className="min-w-0 max-w-full">
+                      <p className="truncate text-[10.5px] leading-tight text-[#A5B8C8] sm:text-[11px]">{t('ui.calc.expensesLabel')}</p>
+                      <p className="truncate whitespace-nowrap text-[11.5px] font-bold text-white sm:text-[14px]">
                         {balanceHidden ? (
                           <span className="tabular-nums">{symbol} ••</span>
                         ) : (
@@ -870,13 +753,13 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 px-1">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FBBF24]/20 text-[#FBBF24] ring-1 ring-[#FBBF24]/35">
-                      <SavingsEmblem className="h-[18px] w-[18px]" animated />
+                  <div className="flex flex-col items-center justify-center gap-1 px-1 text-center sm:flex-row sm:gap-2 sm:text-start">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FBBF24]/20 text-[#FBBF24] ring-1 ring-[#FBBF24]/35 sm:h-7 sm:w-7">
+                      <SavingsEmblem className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px]" animated />
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-[11px] leading-tight text-[#A5B8C8]">{t('calculate.savings')}</p>
-                      <p className="truncate text-[13.5px] font-bold text-white sm:text-[14.5px]">
+                    <div className="min-w-0 max-w-full">
+                      <p className="truncate text-[10.5px] leading-tight text-[#A5B8C8] sm:text-[11px]">{t('calculate.savings')}</p>
+                      <p className="truncate whitespace-nowrap text-[11.5px] font-bold text-white sm:text-[14px]">
                         {balanceHidden ? (
                           <span className="tabular-nums">{symbol} ••</span>
                         ) : (
@@ -1151,223 +1034,17 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
               </SpotlightCard>
               </motion.div>
 
-              {/* Live Discount & Price Updates News Feed */}
-              <motion.section
-                aria-label="Discount & Price Updates"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.28, ease: CARD_EASE }}
-                className="space-y-2.5 pt-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/14 text-[#38BDF8]">
-                      <Newspaper className="h-3.5 w-3.5" />
-                    </span>
-                    <h2 className="truncate text-[15.5px] font-bold text-white">
-                      Discount &amp; Price Updates
-                    </h2>
-                    {newsCheckedAt && (
-                      <span className="hidden truncate text-[11px] text-[#8DA4B8] sm:inline">
-                        · {formatRelativeChecked(newsCheckedAt)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void loadDiscountNews(true)}
-                      disabled={newsLoading}
-                      aria-label="Refresh discount and price news"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#263C50] bg-[#091220] text-[#9EB8CE] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] disabled:opacity-50"
-                    >
-                      <RefreshCw className={`h-3.5 w-3.5 ${newsLoading ? 'animate-spin' : ''}`} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('discount')}
-                      className="inline-flex min-h-[34px] items-center gap-1 text-[12.5px] font-semibold text-[#38BDF8] transition-opacity hover:opacity-80"
-                    >
-                      <span>{t('common.viewAll')}</span>
-                      <ArrowRight className="h-3.5 w-3.5 rtl-flip" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Rotating live financial news card (Firestore + Live Web stream) */}
-                {activeNews ? (
-                  <div
-                    onFocusCapture={() => setNewsPaused(true)}
-                    onBlurCapture={() => setNewsPaused(false)}
-                  >
-                  <SpotlightCard
-                    radiusClass="rounded-[20px]"
-                    accentColor={activeNewsHasDiscount ? 'rgba(52, 232, 158, 0.45)' : 'rgba(56, 189, 248, 0.48)'}
-                    onMouseEnter={() => setNewsPaused(true)}
-                    onMouseLeave={() => setNewsPaused(false)}
-                    className={`border bg-[#0A111F] p-3.5 ${
-                      activeNewsHasDiscount ? 'border-[#244A47]' : 'border-[#223A54]'
-                    }`}
-                  >
-                    <AnimatePresence mode="wait">
-                      <motion.article
-                        key={activeNews.id}
-                        initial={{ opacity: 0, x: 18 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -18 }}
-                        transition={{ duration: 0.28, ease: CARD_EASE }}
-                        className="space-y-2"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <div className="flex min-w-0 items-center gap-1.5 text-[#93A8B8]">
-                            <span
-                              className={`truncate font-semibold ${
-                                activeNewsHasDiscount ? 'text-[#34E89E]' : 'text-[#38BDF8]'
-                              }`}
-                            >
-                              {CATEGORY_META[activeNews.category].shortLabel}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="truncate font-medium text-slate-300">
-                              {activeNews.country}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="shrink-0 tabular-nums text-[#7F94A5]">
-                              {formatNewsPublishedDate(activeNews.publishedAt)}
-                            </span>
-                          </div>
-
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-bold ${
-                              activeNewsHasDiscount ? 'text-[#34E89E]' : 'text-[#FBBF24]'
-                            }`}
-                          >
-                            {activeNewsHasDiscount ? (
-                              <TrendingDown className="h-3 w-3" />
-                            ) : (
-                              <Newspaper className="h-3 w-3" />
-                            )}
-                            <span className="max-w-[116px] truncate">{activeNews.impactTag}</span>
-                          </span>
-                        </div>
-
-                        <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-white">
-                          {activeNews.title}
-                        </h3>
-
-                        <p className="line-clamp-2 text-[12px] leading-relaxed text-[#9DB1C0]">
-                          {activeNews.summary}
-                        </p>
-
-                        <div className="flex items-center justify-between gap-2 pt-0.5">
-                          <span className="truncate text-[11px] text-[#7D95A5]">
-                            {activeNews.sourceName || getSourceDomainLabel(activeNews.sourceUrl)}
-                          </span>
-
-                          {activeNewsSafeUrl ? (
-                            <a
-                              href={activeNewsSafeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`inline-flex min-h-[30px] shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                                activeNewsHasDiscount
-                                  ? 'border border-[#34E89E]/45 bg-[#34E89E]/12 text-[#5CF2B5] hover:bg-[#34E89E] hover:text-[#041810]'
-                                  : 'border border-[#38BDF8]/45 bg-[#38BDF8]/12 text-[#7DD3FC] hover:bg-[#38BDF8] hover:text-[#041226]'
-                              }`}
-                            >
-                              <span>Read Source</span>
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          ) : null}
-                        </div>
-                      </motion.article>
-                    </AnimatePresence>
-
-                    {newsItems.length > 1 && (
-                      <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-2">
-                        <div className="flex items-center gap-1.5">
-                          {newsItems.map((item, idx) => (
-                            <button
-                              key={item.id}
-                              type="button"
-                              aria-label={`Show update ${idx + 1}`}
-                              onClick={() => setNewsSlideIdx(idx)}
-                              className={`h-1.5 rounded-full transition-all ${
-                                idx === newsSlideIdx
-                                  ? inferNewsHasDiscount(
-                                      item.hasDiscount,
-                                      item.title,
-                                      item.summary,
-                                      item.impactTag
-                                    )
-                                    ? 'w-5 bg-gradient-to-r from-[#34E89E] to-[#FBBF24]'
-                                    : 'w-5 bg-gradient-to-r from-[#38BDF8] to-[#FBBF24]'
-                                  : 'w-1.5 bg-white/20 hover:bg-white/40'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            aria-label="Previous news update"
-                            onClick={() =>
-                              setNewsSlideIdx(
-                                (prev) => (prev - 1 + newsItems.length) % newsItems.length
-                              )
-                            }
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.1] text-[#9EB5C4] transition-colors hover:border-[#34E89E] hover:text-white"
-                          >
-                            <ChevronLeft className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Next news update"
-                            onClick={() =>
-                              setNewsSlideIdx((prev) => (prev + 1) % newsItems.length)
-                            }
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.1] text-[#9EB5C4] transition-colors hover:border-[#34E89E] hover:text-white"
-                          >
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </SpotlightCard>
-                  </div>
-                ) : newsLoading ? (
-                  <div className="space-y-2.5 rounded-[20px] border border-white/[0.08] bg-[#0B1220] p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="h-3 w-36 animate-pulse rounded bg-[#162336]" />
-                      <div className="h-3 w-20 animate-pulse rounded bg-[#162336]" />
-                    </div>
-                    <div className="h-4 w-11/12 animate-pulse rounded bg-[#162336]" />
-                    <div className="h-3 w-4/5 animate-pulse rounded bg-[#162336]" />
-                    <div className="flex items-center justify-between pt-1">
-                      <div className="h-3 w-24 animate-pulse rounded bg-[#162336]" />
-                      <div className="h-7 w-24 animate-pulse rounded-full bg-[#162336]" />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-[20px] border border-white/[0.08] bg-[#0B1220] p-4">
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-white">
-                        Track live discounts &amp; price changes
-                      </p>
-                      <p className="mt-0.5 text-[11.5px] text-[#93A8B8]">
-                        Open the full feed for e-commerce, market, and grocery alerts.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('discount')}
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full bg-[#34E89E] px-3.5 text-[11.5px] font-bold text-[#041810]"
-                    >
-                      <span>Open</span>
-                      <ArrowRight className="h-3 w-3 rtl-flip" />
-                    </button>
-                  </div>
-                )}
+              {/* Live Global & Country Market News Section */}
+              <div className="space-y-3 pt-1">
+                <HomeMarketNewsSection
+                  countryCode={countryConfig.countryCode}
+                  countryName={countryConfig.countryName}
+                  countryFlag={countryConfig.flag}
+                  viewAllLabel={t('common.viewAll')}
+                  onOpenAllNews={() =>
+                    onOpenMarketNews ? onOpenMarketNews() : onNavigate('investment')
+                  }
+                />
 
                 {/* 3 News Category Quick Launchers matching the Discount News feed */}
                 <div className="grid grid-cols-3 gap-2.5">
@@ -1423,7 +1100,7 @@ export const NexoraMobileHome: React.FC<NexoraMobileHomeProps> = ({
                     );
                   })}
                 </div>
-              </motion.section>
+              </div>
 
               {/* Interactive Financial Knowledge Carousel */}
               <motion.section

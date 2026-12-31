@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { SEO_ROUTES, applyDocumentSeo } from '../lib/seo';
 import { SavedProduct } from '../types';
-import { GroceryEssentialsFinder } from './discounts/GroceryEssentialsFinder';
+import { ShoppingBudgetCalculator } from './discounts/ShoppingBudgetCalculator';
 
 interface DiscountPillarProps {
   userId?: string;
@@ -38,7 +38,7 @@ export const DiscountPillar: React.FC<DiscountPillarProps> = ({
         className="nx-page-glow-drift pointer-events-none fixed inset-x-0 top-12 -z-10 h-[380px] bg-[radial-gradient(ellipse_62%_72%_at_38%_20%,rgba(56,189,248,0.16),rgba(37,99,235,0.1)_52%,transparent_80%)]"
       />
       <div className="pt-2">
-        <GroceryEssentialsFinder
+        <ShoppingBudgetCalculator
           userId={userId}
           countryCode={countryCode}
           currencyCode={currencyCode}
